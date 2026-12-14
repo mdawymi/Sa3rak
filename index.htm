@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سعرك</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      color: #172b3a;
+    }
+    header {
+      background: #087e67;
+      color: white;
+      padding: 25px 18px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 8px; font-size: 32px; }
+    header p { margin: 0; }
+    main {
+      max-width: 650px;
+      margin: 25px auto;
+      padding: 15px;
+    }
+    .welcome, .choice {
+      background: white;
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 12px #0000000d;
+    }
+    h2 { margin-top: 0; }
+    .choice button {
+      width: 100%;
+      padding: 16px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 10px;
+      background: #087e67;
+      color: white;
+      font-size: 17px;
+      cursor: pointer;
+    }
+    .choice button:last-child {
+      background: #eaf3f1;
+      color: #087e67;
+    }
+    footer {
+      text-align: center;
+      color: #777;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>سعرك</h1>
+    <p>قارن الأسعار في فلسطين واعرف وين الأرخص</p>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <h2>أهلاً بك في سعرك</h2>
+      <p>وفّر وقتك ومصاريك، وقارن أسعار المنتجات بين المتاجر في فلسطين.</p>
+    </section>
+
+    <section class="choice">
+      <h2>كيف بدك تستخدم التطبيق؟</h2>
+      <button onclick="alert('قريباً: منطقة الزبون')">
+        أنا زبون – قارن الأسعار
+      </button>
+      <button onclick="alert('قريباً: منطقة أصحاب المتاجر')">
+        أنا صاحب متجر
+      </button>
+    </section>
+  </main>
+
+  <footer>سعرك © 2026</footer>
+</body>
+</html>
