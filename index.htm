@@ -1,17 +1,259 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>سعرك</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سعرك</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f7f5;
+  color: #193b32;
+}
+
+header {
+  background: linear-gradient(135deg, #064e3b, #0b9877);
+  color: white;
+  padding: 25px 22px 35px;
+  border-radius: 0 0 28px 28px;
+  position: relative;
+  text-align: right;
+}
+
+.logo {
+  font-size: 34px;
+  font-weight: 900;
+}
+
+.logo span {
+  color: #a7f3d0;
+}
+
+header p {
+  color: #d1fae5;
+  margin-bottom: 0;
+  font-size: 14px;
+}
+
+#menuButton {
+  position: absolute;
+  left: 20px;
+  top: 22px;
+  background: #ffffff20;
+  color: white;
+  border: 1px solid #ffffff50;
+  border-radius: 12px;
+  width: 43px;
+  height: 43px;
+  font-size: 27px;
+}
+
+#menu {
+  background: white;
+  margin: 10px 5%;
+  padding: 12px;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px #00000012;
+}
+
+#menu button {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  text-align: right;
+  border: 0;
+  background: white;
+  color: #087e67;
+  font-size: 16px;
+}
+
+main {
+  width: 90%;
+  max-width: 520px;
+  margin: 25px auto;
+}
+
+.hero {
+  margin-bottom: 22px;
+}
+
+.hero small {
+  background: #d9f5e9;
+  color: #087e67;
+  padding: 8px 13px;
+  border-radius: 20px;
+  font-weight: bold;
+}
+
+.hero h2 {
+  font-size: 27px;
+  margin: 18px 0 8px;
+}
+
+.hero p {
+  color: #71817c;
+  line-height: 1.8;
+  font-size: 15px;
+}
+
+.search {
+  background: white;
+  border-radius: 23px;
+  padding: 22px;
+  box-shadow: 0 8px 28px #173e3010;
+}
+
+.search h2 {
+  font-size: 20px;
+  margin-top: 0;
+}
+
+.search > p {
+  color: #82918b;
+  font-size: 13px;
+}
+
+.barcode-box {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 18px;
+  background: #f5f9f7;
+  padding: 8px;
+  border: 1px solid #e0ebe5;
+  border-radius: 17px;
+}
+
+.barcode-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  padding: 13px 8px;
+  font-size: 15px;
+}
+
+.camera-button {
+  width: 60px;
+  height: 60px;
+  border: 0;
+  border-radius: 17px;
+  color: white;
+  background: linear-gradient(145deg, #10a982, #06634f);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 5px 13px #087e6735;
+}
+
+.camera-button svg {
+  width: 34px;
+  height: 34px;
+}
+
+.search-button {
+  width: 100%;
+  padding: 17px;
+  margin-top: 15px;
+  border: 0;
+  border-radius: 14px;
+  color: white;
+  background: #087e67;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.note {
+  text-align: center;
+  color: #84928d;
+  font-size: 12px;
+  margin-top: 15px;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.feature {
+  background: white;
+  padding: 17px 12px;
+  border-radius: 17px;
+  box-shadow: 0 4px 15px #00000008;
+}
+
+.feature span {
+  font-size: 25px;
+}
+
+.feature strong {
+  display: block;
+  margin-top: 9px;
+  font-size: 14px;
+}
+
+.feature p {
+  font-size: 12px;
+  color: #84928d;
+  margin-bottom: 0;
+}
+
+.results, .panel {
+  background: white;
+  padding: 22px;
+  border-radius: 20px;
+  margin-top: 18px;
+  box-shadow: 0 5px 20px #0000000d;
+}
+
+.panel input {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #dce9e2;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+
+.panel button, .results button {
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #087e67;
+  color: white;
+  margin-top: 10px;
+}
+
+footer {
+  text-align: center;
+  color: #84928d;
+  padding: 22px;
+  font-size: 13px;
+}
+
+[hidden] {
+  display: none !important;
+}
+</style>
 </head>
+
 <body>
 
-<header class="top-header">
-  <button id="menuButton" onclick="toggleMenu()">⋮</button>
+<header>
   <div class="logo">سعرك<span>.</span></div>
   <p>السعر الأوفر صار أقرب</p>
+  <button id="menuButton" onclick="toggleMenu()">⋮</button>
 </header>
 
 <nav id="menu" hidden>
@@ -20,60 +262,49 @@
 </nav>
 
 <main>
-
   <section class="hero">
-    <div class="hero-label">تسوّق بذكاء</div>
+    <small>تسوّق بذكاء</small>
     <h2>كل الأسعار قدامك</h2>
     <p>امسح باركود المنتج واكتشف وين بتلاقيه بأفضل سعر.</p>
   </section>
 
   <section class="search">
-    <div class="scan-heading">
-      <h2>ابحث عن منتج</h2>
-      <span>🔎 مقارنة الأسعار</span>
-    </div>
+    <h2>ابحث عن منتجك</h2>
+    <p>أدخل رقم الباركود أو استخدم الماسح</p>
 
     <div class="barcode-box">
-      <input
-        type="text"
-        id="barcodeInput"
-        inputmode="numeric"
-        placeholder="أدخل رقم الباركود..."
-      >
+      <input id="barcodeInput" type="text"
+        inputmode="numeric" placeholder="رقم الباركود...">
 
-      <button class="camera-button" onclick="startCamera()" aria-label="مسح الباركود">
-        <svg viewBox="0 0 48 48" width="32" height="32" fill="none">
+      <button class="camera-button"
+        onclick="startCamera()" aria-label="مسح الباركود">
+        <svg viewBox="0 0 48 48" fill="none">
           <path d="M7 17V10H17M31 10H41V20M41 31V38H31M17 38H7V28"
-            stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            stroke="currentColor" stroke-width="3"
+            stroke-linecap="round"/>
           <path d="M13 19V29M18 16V32M23 19V29M28 16V32M33 19V29"
-            stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round"/>
         </svg>
       </button>
     </div>
 
     <button class="search-button" onclick="searchProducts()">
-      قارن الأسعار الآن
-      <span>←</span>
+      قارن الأسعار الآن ←
     </button>
-
-    <div class="scan-note">📷 امسح الباركود أو أدخل رقمه يدويًا</div>
+    <div class="note">امسح الباركود أو أدخل رقمه يدويًا</div>
   </section>
 
   <section class="features">
-    <div class="feature-card">
+    <div class="feature">
       <span>💰</span>
-      <div>
-        <strong>وفّر مصاريك</strong>
-        <p>قارن واختار الأرخص</p>
-      </div>
+      <strong>وفّر مصاريك</strong>
+      <p>قارن واختار الأرخص</p>
     </div>
-
-    <div class="feature-card">
+    <div class="feature">
       <span>📍</span>
-      <div>
-        <strong>متاجر قريبة</strong>
-        <p>اعرف الأسعار حولك</p>
-      </div>
+      <strong>متاجر قريبة</strong>
+      <p>اعرف الأسعار حولك</p>
     </div>
   </section>
 
@@ -87,7 +318,7 @@
     <h2>دخول صاحب المتجر</h2>
     <input type="email" placeholder="البريد الإلكتروني">
     <input type="password" placeholder="كلمة المرور">
-    <button onclick="alert('سيتم ربط تسجيل الدخول لاحقاً')">دخول</button>
+    <button onclick="alert('سيتم ربط الدخول لاحقاً')">دخول</button>
     <button onclick="hidePanels()">رجوع</button>
   </section>
 
@@ -96,7 +327,6 @@
     <p>إعدادات التطبيق ستتوفر لاحقاً.</p>
     <button onclick="hidePanels()">رجوع</button>
   </section>
-
 </main>
 
 <footer>سعرك © 2026</footer>
@@ -104,3 +334,8 @@
 <script src="script.js"></script>
 </body>
 </html>
+```
+
+احفظ الملف. **لا تغيّر `style.css` ولا `script.js` الآن.**
+
+وبعدها افتح التطبيق وحدّث الصفحة، ونشوف النتيجة. ملاحظة: زر الماسح حاليًا شكله جاهز، لكن تشغيل الكاميرا ومسح الباركود فعليًا لسه بدّه برمجة.
