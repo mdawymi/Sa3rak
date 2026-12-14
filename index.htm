@@ -8,60 +8,99 @@
 </head>
 <body>
 
-  <header>
-    <h1>سعرك</h1>
-    <p>قارن الأسعار في فلسطين واعرف وين الأرخص</p>
-    <button id="menuButton" onclick="toggleMenu()">⋮</button>
-  </header>
+<header class="top-header">
+  <button id="menuButton" onclick="toggleMenu()">⋮</button>
+  <div class="logo">سعرك<span>.</span></div>
+  <p>السعر الأوفر صار أقرب</p>
+</header>
 
-  <nav id="menu" hidden>
-    <button onclick="showStoreLogin()">منطقة صاحب المتجر</button>
-    <button onclick="showSettings()">الإعدادات</button>
-  </nav>
+<nav id="menu" hidden>
+  <button onclick="showStoreLogin()">🏪 منطقة صاحب المتجر</button>
+  <button onclick="showSettings()">⚙️ الإعدادات</button>
+</nav>
 
-  <main>
-    <section class="search">
-      <h2>ابحث عن سعر منتجك</h2>
-      <p>امسح الباركود أو أدخل رقمه</p>
+<main>
 
-      <div class="search-row">
-        <input
-          type="text"
-          id="barcodeInput"
-          inputmode="numeric"
-          placeholder="رقم الباركود"
-        >
-        <button onclick="startCamera()">📷</button>
-      </div>
+  <section class="hero">
+    <div class="hero-label">تسوّق بذكاء</div>
+    <h2>كل الأسعار قدامك</h2>
+    <p>امسح باركود المنتج واكتشف وين بتلاقيه بأفضل سعر.</p>
+  </section>
 
-      <button class="search-button" onclick="searchProducts()">
-        قارن الأسعار
+  <section class="search">
+    <div class="scan-heading">
+      <h2>ابحث عن منتج</h2>
+      <span>🔎 مقارنة الأسعار</span>
+    </div>
+
+    <div class="barcode-box">
+      <input
+        type="text"
+        id="barcodeInput"
+        inputmode="numeric"
+        placeholder="أدخل رقم الباركود..."
+      >
+
+      <button class="camera-button" onclick="startCamera()" aria-label="مسح الباركود">
+        <svg viewBox="0 0 48 48" width="32" height="32" fill="none">
+          <path d="M7 17V10H17M31 10H41V20M41 31V38H31M17 38H7V28"
+            stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          <path d="M13 19V29M18 16V32M23 19V29M28 16V32M33 19V29"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
       </button>
-    </section>
+    </div>
 
-    <section id="results" class="results" hidden>
-      <h2>نتائج مقارنة الأسعار</h2>
-      <p id="resultMessage">ستظهر الأسعار هنا بعد ربط قاعدة البيانات.</p>
-      <button onclick="hideResults()">رجوع</button>
-    </section>
+    <button class="search-button" onclick="searchProducts()">
+      قارن الأسعار الآن
+      <span>←</span>
+    </button>
 
-    <section id="storeLogin" class="panel" hidden>
-      <h2>دخول صاحب المتجر</h2>
-      <input type="email" placeholder="البريد الإلكتروني">
-      <input type="password" placeholder="كلمة المرور">
-      <button onclick="alert('سيتم تجهيز تسجيل الدخول لاحقاً')">دخول</button>
-      <button onclick="hidePanels()">رجوع</button>
-    </section>
+    <div class="scan-note">📷 امسح الباركود أو أدخل رقمه يدويًا</div>
+  </section>
 
-    <section id="settings" class="panel" hidden>
-      <h2>الإعدادات</h2>
-      <p>إعدادات التطبيق ستتوفر لاحقاً.</p>
-      <button onclick="hidePanels()">رجوع</button>
-    </section>
-  </main>
+  <section class="features">
+    <div class="feature-card">
+      <span>💰</span>
+      <div>
+        <strong>وفّر مصاريك</strong>
+        <p>قارن واختار الأرخص</p>
+      </div>
+    </div>
 
-  <footer>سعرك © 2026</footer>
+    <div class="feature-card">
+      <span>📍</span>
+      <div>
+        <strong>متاجر قريبة</strong>
+        <p>اعرف الأسعار حولك</p>
+      </div>
+    </div>
+  </section>
 
-  <script src="script.js"></script>
+  <section id="results" class="results" hidden>
+    <h2>نتائج مقارنة الأسعار</h2>
+    <p id="resultMessage"></p>
+    <button onclick="hideResults()">رجوع</button>
+  </section>
+
+  <section id="storeLogin" class="panel" hidden>
+    <h2>دخول صاحب المتجر</h2>
+    <input type="email" placeholder="البريد الإلكتروني">
+    <input type="password" placeholder="كلمة المرور">
+    <button onclick="alert('سيتم ربط تسجيل الدخول لاحقاً')">دخول</button>
+    <button onclick="hidePanels()">رجوع</button>
+  </section>
+
+  <section id="settings" class="panel" hidden>
+    <h2>الإعدادات</h2>
+    <p>إعدادات التطبيق ستتوفر لاحقاً.</p>
+    <button onclick="hidePanels()">رجوع</button>
+  </section>
+
+</main>
+
+<footer>سعرك © 2026</footer>
+
+<script src="script.js"></script>
 </body>
 </html>
