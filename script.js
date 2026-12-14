@@ -10,3 +10,12 @@ function searchProducts() {
 
   alert("جاري البحث عن: " + product);
 }
+function showCustomer() {
+  document.querySelector(".welcome").style.display = "none";
+  document.querySelector(".choice").style.display = "none";
+  document.querySelector(".search").style.display = "block";
+}
+
+function showStore() {
+  alert("منطقة صاحب المتجر قيد التجهيز");
+}
