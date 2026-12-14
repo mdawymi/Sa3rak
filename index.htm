@@ -4,84 +4,64 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>سعرك</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f5f7fa;
-      color: #172b3a;
-    }
-    header {
-      background: #087e67;
-      color: white;
-      padding: 25px 18px;
-      text-align: center;
-    }
-    header h1 { margin: 0 0 8px; font-size: 32px; }
-    header p { margin: 0; }
-    main {
-      max-width: 650px;
-      margin: 25px auto;
-      padding: 15px;
-    }
-    .welcome, .choice {
-      background: white;
-      border-radius: 16px;
-      padding: 22px;
-      margin-bottom: 18px;
-      box-shadow: 0 3px 12px #0000000d;
-    }
-    h2 { margin-top: 0; }
-    .choice button {
-      width: 100%;
-      padding: 16px;
-      margin-top: 12px;
-      border: 0;
-      border-radius: 10px;
-      background: #087e67;
-      color: white;
-      font-size: 17px;
-      cursor: pointer;
-    }
-    .choice button:last-child {
-      background: #eaf3f1;
-      color: #087e67;
-    }
-    footer {
-      text-align: center;
-      color: #777;
-      padding: 20px;
-    }
-  </style>
-<link rel="stylesheet" href="style.css"></head>
+  <link rel="stylesheet" href="style.css">
+</head>
 <body>
+
   <header>
     <h1>سعرك</h1>
     <p>قارن الأسعار في فلسطين واعرف وين الأرخص</p>
+    <button id="menuButton" onclick="toggleMenu()">⋮</button>
   </header>
 
+  <nav id="menu" hidden>
+    <button onclick="showStoreLogin()">منطقة صاحب المتجر</button>
+    <button onclick="showSettings()">الإعدادات</button>
+  </nav>
+
   <main>
-    <section class="welcome">
-      <h2>أهلاً بك في سعرك</h2>
-      <p>وفّر وقتك ومصاريك، وقارن أسعار المنتجات بين المتاجر في فلسطين.</p>
+    <section class="search">
+      <h2>ابحث عن سعر منتجك</h2>
+      <p>امسح الباركود أو أدخل رقمه</p>
+
+      <div class="search-row">
+        <input
+          type="text"
+          id="barcodeInput"
+          inputmode="numeric"
+          placeholder="رقم الباركود"
+        >
+        <button onclick="startCamera()">📷</button>
+      </div>
+
+      <button class="search-button" onclick="searchProducts()">
+        قارن الأسعار
+      </button>
     </section>
-<section class="search">
-  <h2>ابحث عن منتج</h2>
-  <input type="text" id="searchInput" placeholder="اكتب اسم المنتج...">
-  <button onclick="searchProducts()">بحث</button>
-</section>
-    <section class="choice">
-      <h2>كيف بدك تستخدم التطبيق؟</h2>
-    <button onclick="showCustomer()">
-        أنا زبون – قارن الأسعار
-      </button>
-      <button onclick="showStore()">
-        أنا صاحب متجر
-      </button>
+
+    <section id="results" class="results" hidden>
+      <h2>نتائج مقارنة الأسعار</h2>
+      <p id="resultMessage">ستظهر الأسعار هنا بعد ربط قاعدة البيانات.</p>
+      <button onclick="hideResults()">رجوع</button>
+    </section>
+
+    <section id="storeLogin" class="panel" hidden>
+      <h2>دخول صاحب المتجر</h2>
+      <input type="email" placeholder="البريد الإلكتروني">
+      <input type="password" placeholder="كلمة المرور">
+      <button onclick="alert('سيتم تجهيز تسجيل الدخول لاحقاً')">دخول</button>
+      <button onclick="hidePanels()">رجوع</button>
+    </section>
+
+    <section id="settings" class="panel" hidden>
+      <h2>الإعدادات</h2>
+      <p>إعدادات التطبيق ستتوفر لاحقاً.</p>
+      <button onclick="hidePanels()">رجوع</button>
     </section>
   </main>
 
   <footer>سعرك © 2026</footer>
-<script src="script.js"></script></body>
+
+  <script src="script.js"></script>
+</body>
 </html>
