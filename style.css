@@ -69,14 +69,6 @@ footer {
   padding: 25px;
   color: #71817c;
 }
-.search {display: none;
-  background: white;
-  padding: 22px;
-  margin-bottom: 18px;
-  border-radius: 16px;
-  box-shadow: 0 3px 12px #0000000d;
-}
-
 .search {
   display: none;
   background: white;
@@ -84,4 +76,12 @@ footer {
   margin-bottom: 18px;
   border-radius: 16px;
   box-shadow: 0 3px 12px #0000000d;
+}
+
+.search input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 16px;
 }
