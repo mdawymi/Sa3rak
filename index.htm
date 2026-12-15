@@ -8,19 +8,16 @@
   <title>سعرك</title>
 
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: Arial, sans-serif;
       background: #f3f7f6;
       color: #183b33;
     }
-
     header {
       background: linear-gradient(135deg, #087e67, #075b4d);
       color: white;
@@ -29,215 +26,112 @@
       position: relative;
       box-shadow: 0 5px 18px #00000015;
     }
-
     .top {
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
-
-    .logo {
-      font-size: 29px;
-      font-weight: bold;
-    }
-
-    .subtitle {
-      margin-top: 8px;
-      color: #d9f5ec;
-      font-size: 14px;
-    }
-
+    .logo { font-size: 29px; font-weight: bold; }
+    .subtitle { margin-top: 8px; color: #d9f5ec; font-size: 14px; }
     .menu-button {
-      border: 0;
-      background: #ffffff20;
-      color: white;
-      border-radius: 12px;
-      width: 43px;
-      height: 43px;
-      font-size: 25px;
-      cursor: pointer;
+      border: 0; background: #ffffff20; color: white;
+      border-radius: 12px; width: 43px; height: 43px;
+      font-size: 25px; cursor: pointer;
     }
-
     #menu {
-      position: absolute;
-      left: 18px;
-      top: 75px;
-      background: white;
-      color: #183b33;
-      border-radius: 13px;
-      padding: 8px;
-      width: 190px;
-      box-shadow: 0 8px 25px #0002;
-      z-index: 20;
+      position: absolute; left: 18px; top: 75px;
+      background: white; color: #183b33; border-radius: 13px;
+      padding: 8px; width: 190px;
+      box-shadow: 0 8px 25px #0002; z-index: 20;
     }
-
     #menu button {
-      display: block;
-      width: 100%;
-      text-align: right;
-      border: 0;
-      background: white;
-      padding: 13px;
-      color: #183b33;
-      border-radius: 8px;
-      font-size: 15px;
+      display: block; width: 100%; text-align: right;
+      border: 0; background: white; padding: 13px;
+      color: #183b33; border-radius: 8px; font-size: 15px;
     }
-
-    #menu button:active {
-      background: #e8f5f1;
-    }
-
-    main {
-      max-width: 520px;
-      margin: 28px auto;
-      padding: 0 17px;
-    }
-
+    #menu button:active { background: #e8f5f1; }
+    main { max-width: 520px; margin: 28px auto; padding: 0 17px; }
     .card {
-      background: white;
-      border-radius: 20px;
-      padding: 22px 18px;
-      box-shadow: 0 5px 22px #123c3010;
-      margin-bottom: 18px;
+      background: white; border-radius: 20px; padding: 22px 18px;
+      box-shadow: 0 5px 22px #123c3010; margin-bottom: 18px;
     }
-
-    h2 {
-      margin: 0 0 10px;
-      font-size: 21px;
-    }
-
+    h2 { margin: 0 0 10px; font-size: 21px; }
     .description {
-      color: #71827d;
-      line-height: 1.7;
-      font-size: 14px;
-      margin-bottom: 20px;
+      color: #71827d; line-height: 1.7;
+      font-size: 14px; margin-bottom: 20px;
     }
-
-    .search-row {
-      display: flex;
-      gap: 9px;
-    }
-
+    .search-row { display: flex; gap: 9px; }
     input {
-      min-width: 0;
-      width: 100%;
-      border: 1px solid #dce8e4;
-      background: #f8fbfa;
-      border-radius: 13px;
-      padding: 15px 12px;
-      font-size: 16px;
-      outline: none;
+      min-width: 0; width: 100%; border: 1px solid #dce8e4;
+      background: #f8fbfa; border-radius: 13px;
+      padding: 15px 12px; font-size: 16px; outline: none;
     }
-
-    input:focus {
-      border-color: #087e67;
-    }
-
+    input:focus { border-color: #087e67; }
     .camera-button {
-      flex-shrink: 0;
-      width: 54px;
-      border: 0;
-      border-radius: 13px;
-      background: #e4f4ee;
-      color: #087e67;
-      font-size: 24px;
-      cursor: pointer;
+      flex-shrink: 0; width: 54px; border: 0;
+      border-radius: 13px; background: #e4f4ee;
+      color: #087e67; font-size: 24px; cursor: pointer;
     }
-
     .main-button {
-      width: 100%;
-      margin-top: 14px;
-      padding: 16px;
-      border: 0;
-      border-radius: 13px;
+      width: 100%; margin-top: 14px; padding: 16px;
+      border: 0; border-radius: 13px;
       background: linear-gradient(135deg, #0a9678, #08715d);
-      color: white;
-      font-size: 17px;
-      font-weight: bold;
+      color: white; font-size: 17px; font-weight: bold;
       cursor: pointer;
     }
-
-    button {
-      cursor: pointer;
-    }
-
+    button { cursor: pointer; }
     .back-button {
-      border: 0;
-      background: #e8f4f0;
-      color: #087e67;
-      padding: 12px 20px;
-      border-radius: 11px;
-      font-size: 15px;
+      border: 0; background: #e8f4f0; color: #087e67;
+      padding: 12px 20px; border-radius: 11px; font-size: 15px;
     }
-
     .message {
-      background: #f0f8f5;
-      border-radius: 13px;
-      padding: 15px;
-      line-height: 1.8;
-      overflow-wrap: anywhere;
+      background: #f0f8f5; border-radius: 13px;
+      padding: 15px; line-height: 1.8; overflow-wrap: anywhere;
     }
-
-    .hidden {
-      display: none !important;
-    }
-
+    .hidden { display: none !important; }
     footer {
-      text-align: center;
-      color: #94a59f;
-      font-size: 13px;
-      padding: 25px 10px;
+      text-align: center; color: #94a59f;
+      font-size: 13px; padding: 25px 10px;
     }
-
+    .offer {
+      border: 1px solid #e0eee9; border-radius: 14px;
+      padding: 14px; margin-top: 12px; background: #fbfdfc;
+    }
+    .offer-price {
+      color: #087e67; font-size: 22px;
+      font-weight: bold; margin-bottom: 7px;
+    }
+    .offer-store { font-weight: bold; margin-bottom: 5px; }
+    .offer-location { color: #71827d; font-size: 13px; line-height: 1.7; }
     #scannerOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: #102c25;
-      color: white;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      position: fixed; inset: 0; z-index: 9999;
+      background: #102c25; color: white;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 20px;
     }
-
     #reader {
-      width: 100%;
-      max-width: 430px;
-      background: white;
-      border-radius: 15px;
-      overflow: hidden;
+      width: 100%; max-width: 430px;
+      background: white; border-radius: 15px; overflow: hidden;
     }
-
     #cameraMessage {
-      text-align: center;
-      line-height: 1.7;
-      margin: 15px 0;
-      color: #e0f5ed;
+      text-align: center; line-height: 1.7;
+      margin: 15px 0; color: #e0f5ed;
     }
-
     .close-camera {
-      margin-top: 20px;
-      padding: 14px 30px;
-      border: 0;
-      border-radius: 12px;
-      background: #0b9877;
-      color: white;
-      font-size: 16px;
+      margin-top: 20px; padding: 14px 30px;
+      border: 0; border-radius: 12px;
+      background: #0b9877; color: white; font-size: 16px;
     }
   </style>
 </head>
 
 <body>
-
 <header>
   <div class="top">
     <div class="logo">سعرك.</div>
     <button class="menu-button" id="menuButton" aria-label="القائمة">⋮</button>
   </div>
   <div class="subtitle">قارن الأسعار واعرف وين التوفير</div>
-
   <div id="menu" class="hidden">
     <button id="ownerMenuButton">🏪 منطقة صاحب المتجر</button>
     <button id="settingsMenuButton">⚙️ الإعدادات</button>
@@ -245,38 +139,24 @@
 </header>
 
 <main>
-
   <section class="card" id="homeSection">
     <h2>ابحث عن سعر منتجك</h2>
     <div class="description">
       امسح الباركود بالكاميرا أو أدخل رقم الباركود يدوياً.
     </div>
-
     <div class="search-row">
-      <input
-        id="barcodeInput"
-        type="text"
-        inputmode="numeric"
-        placeholder="أدخل رقم الباركود"
-        autocomplete="off"
-      >
-      <button class="camera-button" id="cameraButton" aria-label="فتح الكاميرا">
-        ▦
-      </button>
+      <input id="barcodeInput" type="text" inputmode="numeric"
+        placeholder="أدخل رقم الباركود" autocomplete="off">
+      <button class="camera-button" id="cameraButton" aria-label="فتح الكاميرا">▦</button>
     </div>
-
-    <button class="main-button" id="compareButton">
-      قارن سعرك
-    </button>
+    <button class="main-button" id="compareButton">قارن سعرك</button>
   </section>
 
   <section class="card hidden" id="resultsSection">
     <h2>نتيجة البحث</h2>
-    <div class="message" id="resultMessage"></div>
-    <p class="description">
-      الأسعار الفعلية ستظهر بعد ربط التطبيق بقاعدة البيانات.
-    </p>
-    <button class="back-button" id="backButton">← رجوع</button>
+    <div id="resultMessage" class="message"></div>
+    <div id="offersList"></div>
+    <button class="back-button" id="backButton" style="margin-top:16px">← رجوع</button>
   </section>
 
   <section class="card hidden" id="ownerSection">
@@ -295,20 +175,29 @@
     <p class="description">إعدادات التطبيق ستتوفر هنا.</p>
     <button class="back-button" id="settingsBackButton">← رجوع</button>
   </section>
-
 </main>
 
 <footer>سعرك © 2026</footer>
 
 <script>
-  const $ = (id) => document.getElementById(id);
+  // ضع رابط مشروع Supabase ومفتاح Publishable هنا فقط
+  const SUPABASE_URL = "ضع_رابط_مشروعك_هنا";
+  const SUPABASE_KEY = "ضع_مفتاح_Publishable_هنا";
 
+  const $ = (id) => document.getElementById(id);
   let scanner = null;
+  let supabaseClient = null;
+
+  if (window.supabase && SUPABASE_URL.startsWith("https://") &&
+      SUPABASE_KEY.startsWith("sb_publishable_")) {
+    supabaseClient = window.supabase.createClient(
+      SUPABASE_URL, SUPABASE_KEY
+    );
+  }
 
   function showSection(sectionId) {
     ["homeSection", "resultsSection", "ownerSection", "settingsSection"]
       .forEach(id => $(id).classList.add("hidden"));
-
     $(sectionId).classList.remove("hidden");
     $("menu").classList.add("hidden");
   }
@@ -316,32 +205,23 @@
   $("menuButton").addEventListener("click", () => {
     $("menu").classList.toggle("hidden");
   });
-
-  $("ownerMenuButton").addEventListener("click", () => {
-    showSection("ownerSection");
-  });
-
-  $("settingsMenuButton").addEventListener("click", () => {
-    showSection("settingsSection");
-  });
-
-  $("backButton").addEventListener("click", () => {
-    showSection("homeSection");
-  });
-
-  $("ownerBackButton").addEventListener("click", () => {
-    showSection("homeSection");
-  });
-
-  $("settingsBackButton").addEventListener("click", () => {
-    showSection("homeSection");
-  });
+  $("ownerMenuButton").addEventListener("click", () => showSection("ownerSection"));
+  $("settingsMenuButton").addEventListener("click", () => showSection("settingsSection"));
+  $("backButton").addEventListener("click", () => showSection("homeSection"));
+  $("ownerBackButton").addEventListener("click", () => showSection("homeSection"));
+  $("settingsBackButton").addEventListener("click", () => showSection("homeSection"));
 
   $("loginButton").addEventListener("click", () => {
-    alert("تسجيل الدخول سيتم تفعيله بعد ربط قاعدة البيانات.");
+    alert("تسجيل دخول أصحاب المتاجر لم يتم تفعيله بعد.");
   });
 
-  $("compareButton").addEventListener("click", () => {
+  function showError(message) {
+    $("resultMessage").textContent = message;
+    $("offersList").innerHTML = "";
+    showSection("resultsSection");
+  }
+
+  async function comparePrices() {
     const barcode = $("barcodeInput").value.trim();
 
     if (!barcode) {
@@ -349,48 +229,127 @@
       return;
     }
 
-    $("resultMessage").textContent =
-      "رقم الباركود: " + barcode +
-      ". التطبيق جاهز لاستقبال نتائج الأسعار بعد ربط قاعدة البيانات.";
+    if (!supabaseClient) {
+      showError("إعدادات الربط غير مكتملة. أضف رابط Supabase ومفتاح Publishable في أعلى الكود.");
+      return;
+    }
 
+    $("compareButton").disabled = true;
+    $("compareButton").textContent = "جاري البحث...";
+    $("resultMessage").textContent = "نبحث عن المنتج وأسعاره...";
+    $("offersList").innerHTML = "";
     showSection("resultsSection");
-  });
+
+    try {
+      const { data: products, error: productError } =
+        await supabaseClient
+          .from("products")
+          .select("*")
+          .eq("barcode", barcode)
+          .limit(1);
+
+      if (productError) throw productError;
+
+      if (!products || products.length === 0) {
+        showError("ما لقينا منتج بهذا الباركود في قاعدة البيانات.");
+        return;
+      }
+
+      const product = products[0];
+      const productName =
+        product.name || product.product_name || product.title || "منتج";
+
+      $("resultMessage").textContent =
+        "المنتج: " + productName +
+        (product.brand ? " — الماركة: " + product.brand : "") +
+        " — الباركود: " + barcode;
+
+      const { data: offers, error: offersError } =
+        await supabaseClient
+          .from("price_offers")
+          .select("price, updated_at, stores(name, city, neighborhood, street)")
+          .eq("product_id", product.id)
+          .order("price", { ascending: true });
+
+      if (offersError) throw offersError;
+
+      if (!offers || offers.length === 0) {
+        $("offersList").textContent =
+          "تم العثور على المنتج، لكن لا توجد أسعار مسجلة له حالياً.";
+        return;
+      }
+
+      $("offersList").innerHTML = "";
+
+      offers.forEach((offer) => {
+        const store = Array.isArray(offer.stores)
+          ? offer.stores[0]
+          : offer.stores;
+
+        const card = document.createElement("div");
+        card.className = "offer";
+
+        const price = document.createElement("div");
+        price.className = "offer-price";
+        price.textContent = offer.price + " ₪";
+
+        const storeName = document.createElement("div");
+        storeName.className = "offer-store";
+        storeName.textContent = store?.name || "متجر";
+
+        const location = document.createElement("div");
+        location.className = "offer-location";
+        location.textContent = [
+          store?.city, store?.neighborhood, store?.street
+        ].filter(Boolean).join(" — ") || "موقع المتجر غير مسجل";
+
+        card.append(price, storeName, location);
+        $("offersList").appendChild(card);
+      });
+
+    } catch (error) {
+      console.error("Supabase error:", error);
+      showError(
+        "صار خطأ أثناء جلب الأسعار: " +
+        (error.message || "خطأ غير معروف") +
+        ". قد تكون المشكلة من صلاحيات القراءة أو علاقة الجداول."
+      );
+    } finally {
+      $("compareButton").disabled = false;
+      $("compareButton").textContent = "قارن سعرك";
+    }
+  }
+
+  $("compareButton").addEventListener("click", comparePrices);
 
   async function startCamera() {
     if (!window.isSecureContext) {
       alert("افتح التطبيق من رابط HTTPS حتى تتمكن الكاميرا من العمل.");
       return;
     }
-
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       alert("المتصفح لا يدعم تشغيل الكاميرا من هذه الصفحة.");
       return;
     }
-
     if (!window.Html5Qrcode) {
-      alert("تعذر تحميل مكتبة قراءة الباركود. تأكد من اتصال الإنترنت ثم أعد المحاولة.");
+      alert("تعذر تحميل مكتبة قراءة الباركود. تأكد من اتصال الإنترنت.");
       return;
     }
-
     if ($("scannerOverlay")) return;
 
     const overlay = document.createElement("div");
     overlay.id = "scannerOverlay";
-
     overlay.innerHTML = `
       <h2>امسح باركود المنتج</h2>
       <p id="cameraMessage">وجّه الكاميرا الخلفية نحو الباركود</p>
       <div id="reader"></div>
       <button class="close-camera" id="closeCameraButton">إغلاق الكاميرا</button>
     `;
-
     document.body.appendChild(overlay);
-
     $("closeCameraButton").addEventListener("click", closeCamera);
 
     try {
       scanner = new Html5Qrcode("reader");
-
       await scanner.start(
         { facingMode: "environment" },
         {
@@ -405,13 +364,12 @@
         },
         () => {}
       );
-
     } catch (error) {
       console.error("Camera error:", error);
-
-      $("cameraMessage").textContent =
-        "لم نستطع تشغيل الكاميرا. تأكد من إذن الكاميرا في كروم.";
-
+      if ($("cameraMessage")) {
+        $("cameraMessage").textContent =
+          "لم نستطع تشغيل الكاميرا. تأكد من إذن الكاميرا في كروم.";
+      }
       alert("تعذر تشغيل الكاميرا. تأكد من السماح باستخدام الكاميرا للموقع.");
       await closeCamera();
     }
@@ -420,22 +378,18 @@
   async function closeCamera() {
     if (scanner) {
       try {
-        if (scanner.isScanning) {
-          await scanner.stop();
-        }
+        if (scanner.isScanning) await scanner.stop();
         scanner.clear();
       } catch (error) {
         console.log(error);
       }
       scanner = null;
     }
-
     const overlay = $("scannerOverlay");
     if (overlay) overlay.remove();
   }
 
   $("cameraButton").addEventListener("click", startCamera);
 </script>
-
 </body>
 </html>
