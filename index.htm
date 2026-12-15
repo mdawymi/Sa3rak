@@ -2,340 +2,440 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>سعرك</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#087e67">
+  <title>سعرك</title>
 
-<style>
-* {
-  box-sizing: border-box;
-}
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f3f7f5;
-  color: #193b32;
-}
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-header {
-  background: linear-gradient(135deg, #064e3b, #0b9877);
-  color: white;
-  padding: 25px 22px 35px;
-  border-radius: 0 0 28px 28px;
-  position: relative;
-  text-align: right;
-}
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f7f6;
+      color: #183b33;
+    }
 
-.logo {
-  font-size: 34px;
-  font-weight: 900;
-}
+    header {
+      background: linear-gradient(135deg, #087e67, #075b4d);
+      color: white;
+      padding: 22px 18px 30px;
+      border-radius: 0 0 25px 25px;
+      position: relative;
+      box-shadow: 0 5px 18px #00000015;
+    }
 
-.logo span {
-  color: #a7f3d0;
-}
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
 
-header p {
-  color: #d1fae5;
-  margin-bottom: 0;
-  font-size: 14px;
-}
+    .logo {
+      font-size: 29px;
+      font-weight: bold;
+    }
 
-#menuButton {
-  position: absolute;
-  left: 20px;
-  top: 22px;
-  background: #ffffff20;
-  color: white;
-  border: 1px solid #ffffff50;
-  border-radius: 12px;
-  width: 43px;
-  height: 43px;
-  font-size: 27px;
-}
+    .subtitle {
+      margin-top: 8px;
+      color: #d9f5ec;
+      font-size: 14px;
+    }
 
-#menu {
-  background: white;
-  margin: 10px 5%;
-  padding: 12px;
-  border-radius: 15px;
-  box-shadow: 0 5px 20px #00000012;
-}
+    .menu-button {
+      border: 0;
+      background: #ffffff20;
+      color: white;
+      border-radius: 12px;
+      width: 43px;
+      height: 43px;
+      font-size: 25px;
+      cursor: pointer;
+    }
 
-#menu button {
-  display: block;
-  width: 100%;
-  padding: 14px;
-  text-align: right;
-  border: 0;
-  background: white;
-  color: #087e67;
-  font-size: 16px;
-}
+    #menu {
+      position: absolute;
+      left: 18px;
+      top: 75px;
+      background: white;
+      color: #183b33;
+      border-radius: 13px;
+      padding: 8px;
+      width: 190px;
+      box-shadow: 0 8px 25px #0002;
+      z-index: 20;
+    }
 
-main {
-  width: 90%;
-  max-width: 520px;
-  margin: 25px auto;
-}
+    #menu button {
+      display: block;
+      width: 100%;
+      text-align: right;
+      border: 0;
+      background: white;
+      padding: 13px;
+      color: #183b33;
+      border-radius: 8px;
+      font-size: 15px;
+    }
 
-.hero {
-  margin-bottom: 22px;
-}
+    #menu button:active {
+      background: #e8f5f1;
+    }
 
-.hero small {
-  background: #d9f5e9;
-  color: #087e67;
-  padding: 8px 13px;
-  border-radius: 20px;
-  font-weight: bold;
-}
+    main {
+      max-width: 520px;
+      margin: 28px auto;
+      padding: 0 17px;
+    }
 
-.hero h2 {
-  font-size: 27px;
-  margin: 18px 0 8px;
-}
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 22px 18px;
+      box-shadow: 0 5px 22px #123c3010;
+      margin-bottom: 18px;
+    }
 
-.hero p {
-  color: #71817c;
-  line-height: 1.8;
-  font-size: 15px;
-}
+    h2 {
+      margin: 0 0 10px;
+      font-size: 21px;
+    }
 
-.search {
-  background: white;
-  border-radius: 23px;
-  padding: 22px;
-  box-shadow: 0 8px 28px #173e3010;
-}
+    .description {
+      color: #71827d;
+      line-height: 1.7;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
 
-.search h2 {
-  font-size: 20px;
-  margin-top: 0;
-}
+    .search-row {
+      display: flex;
+      gap: 9px;
+    }
 
-.search > p {
-  color: #82918b;
-  font-size: 13px;
-}
+    input {
+      min-width: 0;
+      width: 100%;
+      border: 1px solid #dce8e4;
+      background: #f8fbfa;
+      border-radius: 13px;
+      padding: 15px 12px;
+      font-size: 16px;
+      outline: none;
+    }
 
-.barcode-box {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin-top: 18px;
-  background: #f5f9f7;
-  padding: 8px;
-  border: 1px solid #e0ebe5;
-  border-radius: 17px;
-}
+    input:focus {
+      border-color: #087e67;
+    }
 
-.barcode-box input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  padding: 13px 8px;
-  font-size: 15px;
-}
+    .camera-button {
+      flex-shrink: 0;
+      width: 54px;
+      border: 0;
+      border-radius: 13px;
+      background: #e4f4ee;
+      color: #087e67;
+      font-size: 24px;
+      cursor: pointer;
+    }
 
-.camera-button {
-  width: 60px;
-  height: 60px;
-  border: 0;
-  border-radius: 17px;
-  color: white;
-  background: linear-gradient(145deg, #10a982, #06634f);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 5px 13px #087e6735;
-}
+    .main-button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 16px;
+      border: 0;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #0a9678, #08715d);
+      color: white;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
 
-.camera-button svg {
-  width: 34px;
-  height: 34px;
-}
+    button {
+      cursor: pointer;
+    }
 
-.search-button {
-  width: 100%;
-  padding: 17px;
-  margin-top: 15px;
-  border: 0;
-  border-radius: 14px;
-  color: white;
-  background: #087e67;
-  font-size: 17px;
-  font-weight: bold;
-}
+    .back-button {
+      border: 0;
+      background: #e8f4f0;
+      color: #087e67;
+      padding: 12px 20px;
+      border-radius: 11px;
+      font-size: 15px;
+    }
 
-.note {
-  text-align: center;
-  color: #84928d;
-  font-size: 12px;
-  margin-top: 15px;
-}
+    .message {
+      background: #f0f8f5;
+      border-radius: 13px;
+      padding: 15px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
 
-.features {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 18px;
-}
+    .hidden {
+      display: none !important;
+    }
 
-.feature {
-  background: white;
-  padding: 17px 12px;
-  border-radius: 17px;
-  box-shadow: 0 4px 15px #00000008;
-}
+    footer {
+      text-align: center;
+      color: #94a59f;
+      font-size: 13px;
+      padding: 25px 10px;
+    }
 
-.feature span {
-  font-size: 25px;
-}
+    #scannerOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #102c25;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
 
-.feature strong {
-  display: block;
-  margin-top: 9px;
-  font-size: 14px;
-}
+    #reader {
+      width: 100%;
+      max-width: 430px;
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+    }
 
-.feature p {
-  font-size: 12px;
-  color: #84928d;
-  margin-bottom: 0;
-}
+    #cameraMessage {
+      text-align: center;
+      line-height: 1.7;
+      margin: 15px 0;
+      color: #e0f5ed;
+    }
 
-.results, .panel {
-  background: white;
-  padding: 22px;
-  border-radius: 20px;
-  margin-top: 18px;
-  box-shadow: 0 5px 20px #0000000d;
-}
-
-.panel input {
-  display: block;
-  width: 100%;
-  padding: 14px;
-  border: 1px solid #dce9e2;
-  border-radius: 12px;
-  margin: 12px 0;
-}
-
-.panel button, .results button {
-  width: 100%;
-  padding: 14px;
-  border: 0;
-  border-radius: 12px;
-  background: #087e67;
-  color: white;
-  margin-top: 10px;
-}
-
-footer {
-  text-align: center;
-  color: #84928d;
-  padding: 22px;
-  font-size: 13px;
-}
-
-[hidden] {
-  display: none !important;
-}
-</style>
+    .close-camera {
+      margin-top: 20px;
+      padding: 14px 30px;
+      border: 0;
+      border-radius: 12px;
+      background: #0b9877;
+      color: white;
+      font-size: 16px;
+    }
+  </style>
 </head>
 
 <body>
 
 <header>
-  <div class="logo">سعرك<span>.</span></div>
-  <p>السعر الأوفر صار أقرب</p>
-  <button id="menuButton" onclick="toggleMenu()">⋮</button>
+  <div class="top">
+    <div class="logo">سعرك.</div>
+    <button class="menu-button" id="menuButton" aria-label="القائمة">⋮</button>
+  </div>
+  <div class="subtitle">قارن الأسعار واعرف وين التوفير</div>
+
+  <div id="menu" class="hidden">
+    <button id="ownerMenuButton">🏪 منطقة صاحب المتجر</button>
+    <button id="settingsMenuButton">⚙️ الإعدادات</button>
+  </div>
 </header>
 
-<nav id="menu" hidden>
-  <button onclick="showStoreLogin()">🏪 منطقة صاحب المتجر</button>
-  <button onclick="showSettings()">⚙️ الإعدادات</button>
-</nav>
-
 <main>
-  <section class="hero">
-    <small>تسوّق بذكاء</small>
-    <h2>كل الأسعار قدامك</h2>
-    <p>امسح باركود المنتج واكتشف وين بتلاقيه بأفضل سعر.</p>
-  </section>
 
-  <section class="search">
-    <h2>ابحث عن منتجك</h2>
-    <p>أدخل رقم الباركود أو استخدم الماسح</p>
+  <section class="card" id="homeSection">
+    <h2>ابحث عن سعر منتجك</h2>
+    <div class="description">
+      امسح الباركود بالكاميرا أو أدخل رقم الباركود يدوياً.
+    </div>
 
-    <div class="barcode-box">
-      <input id="barcodeInput" type="text"
-        inputmode="numeric" placeholder="رقم الباركود...">
-
-      <button class="camera-button"
-        onclick="startCamera()" aria-label="مسح الباركود">
-        <svg viewBox="0 0 48 48" fill="none">
-          <path d="M7 17V10H17M31 10H41V20M41 31V38H31M17 38H7V28"
-            stroke="currentColor" stroke-width="3"
-            stroke-linecap="round"/>
-          <path d="M13 19V29M18 16V32M23 19V29M28 16V32M33 19V29"
-            stroke="currentColor" stroke-width="2.5"
-            stroke-linecap="round"/>
-        </svg>
+    <div class="search-row">
+      <input
+        id="barcodeInput"
+        type="text"
+        inputmode="numeric"
+        placeholder="أدخل رقم الباركود"
+        autocomplete="off"
+      >
+      <button class="camera-button" id="cameraButton" aria-label="فتح الكاميرا">
+        ▦
       </button>
     </div>
 
-    <button class="search-button" onclick="searchProducts()">
-      قارن الأسعار الآن ←
+    <button class="main-button" id="compareButton">
+      قارن سعرك
     </button>
-    <div class="note">امسح الباركود أو أدخل رقمه يدويًا</div>
   </section>
 
-  <section class="features">
-    <div class="feature">
-      <span>💰</span>
-      <strong>وفّر مصاريك</strong>
-      <p>قارن واختار الأرخص</p>
-    </div>
-    <div class="feature">
-      <span>📍</span>
-      <strong>متاجر قريبة</strong>
-      <p>اعرف الأسعار حولك</p>
-    </div>
+  <section class="card hidden" id="resultsSection">
+    <h2>نتيجة البحث</h2>
+    <div class="message" id="resultMessage"></div>
+    <p class="description">
+      الأسعار الفعلية ستظهر بعد ربط التطبيق بقاعدة البيانات.
+    </p>
+    <button class="back-button" id="backButton">← رجوع</button>
   </section>
 
-  <section id="results" class="results" hidden>
-    <h2>نتائج مقارنة الأسعار</h2>
-    <p id="resultMessage"></p>
-    <button onclick="hideResults()">رجوع</button>
-  </section>
-
-  <section id="storeLogin" class="panel" hidden>
+  <section class="card hidden" id="ownerSection">
     <h2>دخول صاحب المتجر</h2>
+    <p class="description">سجّل الدخول لإدارة متجرك وأسعاره.</p>
     <input type="email" placeholder="البريد الإلكتروني">
+    <br><br>
     <input type="password" placeholder="كلمة المرور">
-    <button onclick="alert('سيتم ربط الدخول لاحقاً')">دخول</button>
-    <button onclick="hidePanels()">رجوع</button>
+    <button class="main-button" id="loginButton">تسجيل الدخول</button>
+    <br><br>
+    <button class="back-button" id="ownerBackButton">← رجوع</button>
   </section>
 
-  <section id="settings" class="panel" hidden>
+  <section class="card hidden" id="settingsSection">
     <h2>الإعدادات</h2>
-    <p>إعدادات التطبيق ستتوفر لاحقاً.</p>
-    <button onclick="hidePanels()">رجوع</button>
+    <p class="description">إعدادات التطبيق ستتوفر هنا.</p>
+    <button class="back-button" id="settingsBackButton">← رجوع</button>
   </section>
+
 </main>
 
 <footer>سعرك © 2026</footer>
 
-<script src="script.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  let scanner = null;
+
+  function showSection(sectionId) {
+    ["homeSection", "resultsSection", "ownerSection", "settingsSection"]
+      .forEach(id => $(id).classList.add("hidden"));
+
+    $(sectionId).classList.remove("hidden");
+    $("menu").classList.add("hidden");
+  }
+
+  $("menuButton").addEventListener("click", () => {
+    $("menu").classList.toggle("hidden");
+  });
+
+  $("ownerMenuButton").addEventListener("click", () => {
+    showSection("ownerSection");
+  });
+
+  $("settingsMenuButton").addEventListener("click", () => {
+    showSection("settingsSection");
+  });
+
+  $("backButton").addEventListener("click", () => {
+    showSection("homeSection");
+  });
+
+  $("ownerBackButton").addEventListener("click", () => {
+    showSection("homeSection");
+  });
+
+  $("settingsBackButton").addEventListener("click", () => {
+    showSection("homeSection");
+  });
+
+  $("loginButton").addEventListener("click", () => {
+    alert("تسجيل الدخول سيتم تفعيله بعد ربط قاعدة البيانات.");
+  });
+
+  $("compareButton").addEventListener("click", () => {
+    const barcode = $("barcodeInput").value.trim();
+
+    if (!barcode) {
+      alert("أدخل رقم الباركود أولاً");
+      return;
+    }
+
+    $("resultMessage").textContent =
+      "رقم الباركود: " + barcode +
+      ". التطبيق جاهز لاستقبال نتائج الأسعار بعد ربط قاعدة البيانات.";
+
+    showSection("resultsSection");
+  });
+
+  async function startCamera() {
+    if (!window.isSecureContext) {
+      alert("افتح التطبيق من رابط HTTPS حتى تتمكن الكاميرا من العمل.");
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert("المتصفح لا يدعم تشغيل الكاميرا من هذه الصفحة.");
+      return;
+    }
+
+    if (!window.Html5Qrcode) {
+      alert("تعذر تحميل مكتبة قراءة الباركود. تأكد من اتصال الإنترنت ثم أعد المحاولة.");
+      return;
+    }
+
+    if ($("scannerOverlay")) return;
+
+    const overlay = document.createElement("div");
+    overlay.id = "scannerOverlay";
+
+    overlay.innerHTML = `
+      <h2>امسح باركود المنتج</h2>
+      <p id="cameraMessage">وجّه الكاميرا الخلفية نحو الباركود</p>
+      <div id="reader"></div>
+      <button class="close-camera" id="closeCameraButton">إغلاق الكاميرا</button>
+    `;
+
+    document.body.appendChild(overlay);
+
+    $("closeCameraButton").addEventListener("click", closeCamera);
+
+    try {
+      scanner = new Html5Qrcode("reader");
+
+      await scanner.start(
+        { facingMode: "environment" },
+        {
+          fps: 10,
+          qrbox: { width: 280, height: 150 },
+          aspectRatio: 1.7
+        },
+        async (decodedText) => {
+          $("barcodeInput").value = decodedText;
+          await closeCamera();
+          alert("تمت قراءة الباركود بنجاح");
+        },
+        () => {}
+      );
+
+    } catch (error) {
+      console.error("Camera error:", error);
+
+      $("cameraMessage").textContent =
+        "لم نستطع تشغيل الكاميرا. تأكد من إذن الكاميرا في كروم.";
+
+      alert("تعذر تشغيل الكاميرا. تأكد من السماح باستخدام الكاميرا للموقع.");
+      await closeCamera();
+    }
+  }
+
+  async function closeCamera() {
+    if (scanner) {
+      try {
+        if (scanner.isScanning) {
+          await scanner.stop();
+        }
+        scanner.clear();
+      } catch (error) {
+        console.log(error);
+      }
+      scanner = null;
+    }
+
+    const overlay = $("scannerOverlay");
+    if (overlay) overlay.remove();
+  }
+
+  $("cameraButton").addEventListener("click", startCamera);
+</script>
+
 </body>
 </html>
-```
-
-احفظ الملف. **لا تغيّر `style.css` ولا `script.js` الآن.**
-
-وبعدها افتح التطبيق وحدّث الصفحة، ونشوف النتيجة. ملاحظة: زر الماسح حاليًا شكله جاهز، لكن تشغيل الكاميرا ومسح الباركود فعليًا لسه بدّه برمجة.
