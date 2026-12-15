@@ -28,6 +28,7 @@ function loadScannerLibrary() {
 }
 
 async function startCamera() {
+  alert("زر الكاميرا شغّال");
   const input = document.getElementById("barcodeInput");
 
   const overlay = document.createElement("div");
