@@ -30,6 +30,9 @@ input:focus{border-color:#087e67}
 .search-row{display:flex;gap:9px}
 .search-row input{min-width:0}
 .camera-button{flex-shrink:0;width:54px;border:0;border-radius:13px;background:#e4f4ee;color:#087e67;font-size:24px}
+.owner-scan-row{display:flex;gap:8px;align-items:center}
+.owner-scan-row input{min-width:0;flex:1}
+.owner-scan-row .camera-button{height:48px;margin:5px 0}
 button{cursor:pointer}
 .main-button{width:100%;margin-top:12px;padding:15px;border:0;border-radius:13px;background:linear-gradient(135deg,#0a9678,#08715d);color:white;font-size:16px;font-weight:bold}
 .secondary-button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:12px;background:#e8f4f0;color:#087e67;font-size:15px}
@@ -69,7 +72,6 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
 </header>
 
 <main>
-  <!-- الصفحة الرئيسية -->
   <section class="card" id="homeSection">
     <h2>ابحث عن سعر منتجك</h2>
     <div class="description">امسح الباركود بالكاميرا أو أدخل رقم الباركود يدوياً.</div>
@@ -80,7 +82,6 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
     <button class="main-button" id="compareButton">قارن الأسعار</button>
   </section>
 
-  <!-- نتائج البحث -->
   <section class="card hidden" id="resultsSection">
     <h2>نتيجة البحث</h2>
     <div id="resultMessage" class="message"></div>
@@ -88,7 +89,6 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
     <button class="back-button" id="backButton">← رجوع</button>
   </section>
 
-  <!-- منطقة صاحب المتجر -->
   <section class="card hidden" id="ownerSection">
     <h2>منطقة صاحب المتجر</h2>
 
@@ -129,7 +129,14 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
 
       <div id="addProductArea">
         <h3>تسجيل منتج جديد</h3>
-        <input id="newBarcode" placeholder="رقم الباركود">
+
+        <p class="small-note">امسح باركود المنتج بالكاميرا حتى نبحث عنه تلقائياً.</p>
+        <div class="owner-scan-row">
+          <input id="newBarcode" inputmode="numeric" placeholder="رقم الباركود">
+          <button class="camera-button" id="newBarcodeCamera" title="مسح الباركود">▦</button>
+        </div>
+        <div id="addProductInfo" class="message hidden"></div>
+
         <input id="newProductName" placeholder="اسم المنتج">
         <input id="newBrand" placeholder="الماركة">
         <input id="newSize" placeholder="الحجم أو الوزن، مثال 2 لتر">
@@ -140,7 +147,12 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
 
       <div id="editPriceArea" class="hidden">
         <h3>تعديل سعر منتج</h3>
-        <input id="editBarcode" placeholder="أدخل باركود المنتج">
+
+        <p class="small-note">امسح باركود المنتج حتى يظهر المنتج وسعره الحالي في متجرك.</p>
+        <div class="owner-scan-row">
+          <input id="editBarcode" inputmode="numeric" placeholder="رقم الباركود">
+          <button class="camera-button" id="editBarcodeCamera" title="مسح الباركود">▦</button>
+        </div>
         <button class="secondary-button" id="findProductButton">بحث عن المنتج</button>
         <div id="editProductInfo"></div>
         <div id="editPriceControls" class="hidden">
@@ -197,11 +209,13 @@ function clearOwnerMessage() {
 }
 
 $("menuButton").onclick = () => $("menu").classList.toggle("hidden");
+
 $("ownerMenuButton").onclick = async () => {
   showSection("ownerSection");
   clearOwnerMessage();
   await checkLogin();
 };
+
 $("settingsMenuButton").onclick = () => showSection("settingsSection");
 $("backButton").onclick = () => showSection("homeSection");
 $("ownerBackButton").onclick = () => showSection("homeSection");
@@ -244,6 +258,7 @@ function showError(message) {
 // البحث ومقارنة الأسعار
 async function comparePrices() {
   const barcode = $("barcodeInput").value.trim();
+
   if (!barcode) {
     alert("أدخل رقم الباركود أولاً");
     return;
@@ -260,12 +275,14 @@ async function comparePrices() {
       .from("products").select("*").eq("barcode",barcode).limit(1);
 
     if (productError) throw productError;
+
     if (!products || !products.length) {
       showError("ما لقينا منتج بهذا الباركود في قاعدة البيانات.");
       return;
     }
 
     const product = products[0];
+
     $("resultMessage").textContent =
       "المنتج: " + (product.product || "منتج") +
       (product.brand ? " — الماركة: " + product.brand : "") +
@@ -322,6 +339,7 @@ async function comparePrices() {
     $("compareButton").textContent = "قارن الأسعار";
   }
 }
+
 $("compareButton").onclick = comparePrices;
 
 // إنشاء حساب صاحب المتجر
@@ -402,6 +420,7 @@ $("loginButton").onclick = async () => {
     const {data,error} = await supabaseClient.auth.signInWithPassword({
       email,password
     });
+
     if (error) throw error;
 
     currentUser = data.user;
@@ -429,6 +448,7 @@ async function ensureStore() {
   }
 
   const meta = currentUser.user_metadata || {};
+
   if (!meta.store_name) {
     throw new Error("لا توجد بيانات متجر مرتبطة بهذا الحساب. تواصل معنا لمراجعة التسجيل.");
   }
@@ -453,6 +473,7 @@ async function ensureStore() {
 function showDashboard() {
   $("authArea").classList.add("hidden");
   $("ownerDashboard").classList.remove("hidden");
+
   $("ownerWelcome").textContent =
     "المتجر: " + (currentStore?.name || "متجرك") +
     " — " + (currentStore?.city || "");
@@ -460,8 +481,10 @@ function showDashboard() {
 
 async function checkLogin() {
   const {data} = await supabaseClient.auth.getSession();
+
   if (data.session) {
     currentUser = data.session.user;
+
     try {
       await ensureStore();
       showDashboard();
@@ -478,6 +501,48 @@ async function checkLogin() {
   }
 }
 
+// البحث عن المنتج باستخدام الباركود وتعبئة بياناته عند إضافته
+async function lookupProductForAdding(barcode) {
+  $("addProductInfo").classList.add("hidden");
+  $("addProductInfo").textContent = "";
+
+  if (!barcode) return;
+
+  try {
+    const {data,error} = await supabaseClient
+      .from("products")
+      .select("*")
+      .eq("barcode",barcode)
+      .limit(1);
+
+    if (error) throw error;
+
+    if (data && data.length) {
+      const product = data[0];
+
+      $("newProductName").value = product.product || "";
+      $("newBrand").value = product.brand || "";
+      $("newSize").value = product.size || "";
+      $("newContainer").value = product.container || "";
+
+      $("addProductInfo").textContent =
+        "✓ المنتج موجود في قاعدة البيانات. تم تعبئة بياناته تلقائياً. أدخل السعر لمتجرك.";
+      $("addProductInfo").classList.remove("hidden");
+    } else {
+      $("newProductName").value = "";
+      $("newBrand").value = "";
+      $("newSize").value = "";
+      $("newContainer").value = "";
+
+      $("addProductInfo").textContent =
+        "هذا الباركود غير مسجل من قبل. أدخل بيانات المنتج لأول مرة ثم السعر.";
+      $("addProductInfo").classList.remove("hidden");
+    }
+  } catch(error) {
+    ownerMessage("تعذر البحث عن المنتج: " + error.message);
+  }
+}
+
 // إضافة منتج وسعر
 $("saveProductButton").onclick = async () => {
   const barcode = $("newBarcode").value.trim();
@@ -488,17 +553,21 @@ $("saveProductButton").onclick = async () => {
   const price = Number($("newPrice").value);
 
   if (!barcode || !productName || !Number.isFinite(price) || price <= 0) {
-    ownerMessage("أدخل الباركود واسم المنتج وسعراً صحيحاً.");
+    ownerMessage("تأكد من مسح الباركود وإدخال اسم المنتج وسعر صحيح.");
     return;
   }
 
   $("saveProductButton").disabled = true;
+  $("saveProductButton").textContent = "جاري الحفظ...";
 
   try {
     let product;
 
     const {data: existing,error: searchError} = await supabaseClient
-      .from("products").select("*").eq("barcode",barcode).limit(1);
+      .from("products")
+      .select("*")
+      .eq("barcode",barcode)
+      .limit(1);
 
     if (searchError) throw searchError;
 
@@ -525,16 +594,20 @@ $("saveProductButton").onclick = async () => {
     await saveOffer(product.id,price);
 
     ownerMessage("تم حفظ المنتج والسعر بنجاح.");
+
     $("newBarcode").value = "";
     $("newProductName").value = "";
     $("newBrand").value = "";
     $("newSize").value = "";
     $("newContainer").value = "";
     $("newPrice").value = "";
+
+    $("addProductInfo").classList.add("hidden");
   } catch(error) {
     ownerMessage("تعذر حفظ المنتج أو السعر: " + error.message);
   } finally {
     $("saveProductButton").disabled = false;
+    $("saveProductButton").textContent = "حفظ المنتج والسعر";
   }
 };
 
@@ -554,6 +627,7 @@ async function saveOffer(productId,price) {
       .from("price_offers")
       .update({price,updated_at:new Date().toISOString()})
       .eq("id",existing[0].id);
+
     if (error) throw error;
   } else {
     const {error} = await supabaseClient
@@ -563,29 +637,35 @@ async function saveOffer(productId,price) {
         product_id:productId,
         price
       });
+
     if (error) throw error;
   }
 }
 
 // البحث عن منتج لتعديل سعره
-$("findProductButton").onclick = async () => {
+async function findProductForEditing() {
   const barcode = $("editBarcode").value.trim();
+
   $("editProductInfo").textContent = "";
   $("editPriceControls").classList.add("hidden");
   selectedProduct = null;
 
   if (!barcode) {
-    ownerMessage("أدخل رقم الباركود أولاً.");
+    ownerMessage("امسح الباركود أو أدخله أولاً.");
     return;
   }
 
   try {
     const {data,error} = await supabaseClient
-      .from("products").select("*").eq("barcode",barcode).limit(1);
+      .from("products")
+      .select("*")
+      .eq("barcode",barcode)
+      .limit(1);
 
     if (error) throw error;
+
     if (!data || !data.length) {
-      $("editProductInfo").textContent = "المنتج غير موجود.";
+      $("editProductInfo").textContent = "المنتج غير موجود في قاعدة البيانات.";
       return;
     }
 
@@ -601,12 +681,16 @@ $("findProductButton").onclick = async () => {
     if (offerError) throw offerError;
 
     if (!offer || !offer.length) {
-      $("editProductInfo").textContent = "هذا المنتج لا يوجد له سعر مسجل في متجرك.";
+      $("editProductInfo").textContent =
+        "المنتج: " + selectedProduct.product +
+        " — هذا المنتج لا يوجد له سعر مسجل في متجرك.";
       return;
     }
 
     $("editProductInfo").textContent =
       "المنتج: " + selectedProduct.product +
+      (selectedProduct.brand ? " — الماركة: " + selectedProduct.brand : "") +
+      (selectedProduct.size ? " — الحجم: " + selectedProduct.size : "") +
       " — السعر الحالي: " + offer[0].price + " ₪";
 
     $("editPriceInput").value = offer[0].price;
@@ -614,7 +698,9 @@ $("findProductButton").onclick = async () => {
   } catch(error) {
     ownerMessage("حدث خطأ أثناء البحث: " + error.message);
   }
-};
+}
+
+$("findProductButton").onclick = findProductForEditing;
 
 $("updatePriceButton").onclick = async () => {
   const price = Number($("editPriceInput").value);
@@ -624,19 +710,29 @@ $("updatePriceButton").onclick = async () => {
     return;
   }
 
+  $("updatePriceButton").disabled = true;
+  $("updatePriceButton").textContent = "جاري الحفظ...";
+
   try {
     await saveOffer(selectedProduct.id,price);
+
     ownerMessage("تم تحديث السعر بنجاح.");
+
     $("editProductInfo").textContent =
-      "المنتج: " + selectedProduct.product + " — السعر الجديد: " + price + " ₪";
+      "المنتج: " + selectedProduct.product +
+      " — السعر الجديد: " + price + " ₪";
   } catch(error) {
     ownerMessage("تعذر تحديث السعر: " + error.message);
+  } finally {
+    $("updatePriceButton").disabled = false;
+    $("updatePriceButton").textContent = "حفظ السعر الجديد";
   }
 };
 
 // تسجيل الخروج
 $("logoutButton").onclick = async () => {
   const {error} = await supabaseClient.auth.signOut();
+
   if (error) {
     ownerMessage("تعذر تسجيل الخروج: " + error.message);
     return;
@@ -644,44 +740,53 @@ $("logoutButton").onclick = async () => {
 
   currentUser = null;
   currentStore = null;
+
   $("authArea").classList.remove("hidden");
   $("ownerDashboard").classList.add("hidden");
+
   clearOwnerMessage();
   ownerMessage("تم تسجيل الخروج.");
 };
 
-// تشغيل الكاميرا
-async function startCamera() {
+// تشغيل الكاميرا مع تحديد الإجراء بعد قراءة الباركود
+async function startCamera(onScan) {
   if (!window.isSecureContext) {
     alert("افتح التطبيق من رابط HTTPS حتى تعمل الكاميرا.");
     return;
   }
+
   if (!window.Html5Qrcode) {
     alert("تعذر تحميل قارئ الباركود. تأكد من الإنترنت.");
     return;
   }
+
   if ($("scannerOverlay")) return;
 
   const overlay = document.createElement("div");
   overlay.id = "scannerOverlay";
+
   overlay.innerHTML = `
     <h2>امسح باركود المنتج</h2>
     <p id="cameraMessage">وجّه الكاميرا الخلفية نحو الباركود</p>
     <div id="reader"></div>
     <button class="close-camera" id="closeCameraButton">إغلاق الكاميرا</button>
   `;
+
   document.body.appendChild(overlay);
   $("closeCameraButton").onclick = closeCamera;
 
   try {
     scanner = new Html5Qrcode("reader");
+
     await scanner.start(
       {facingMode:"environment"},
       {fps:10,qrbox:{width:280,height:150},aspectRatio:1.7},
       async decodedText => {
-        $("barcodeInput").value = decodedText;
         await closeCamera();
-        alert("تمت قراءة الباركود بنجاح");
+
+        if (typeof onScan === "function") {
+          await onScan(decodedText);
+        }
       },
       () => {}
     );
@@ -700,13 +805,37 @@ async function closeCamera() {
     } catch(error) {
       console.log(error);
     }
+
     scanner = null;
   }
+
   const overlay = $("scannerOverlay");
   if (overlay) overlay.remove();
 }
 
-$("cameraButton").onclick = startCamera;
+// كاميرا الزبون
+$("cameraButton").onclick = () => {
+  startCamera(async barcode => {
+    $("barcodeInput").value = barcode;
+    alert("تمت قراءة الباركود بنجاح");
+  });
+};
+
+// كاميرا إضافة منتج
+$("newBarcodeCamera").onclick = () => {
+  startCamera(async barcode => {
+    $("newBarcode").value = barcode;
+    await lookupProductForAdding(barcode);
+  });
+};
+
+// كاميرا تعديل السعر
+$("editBarcodeCamera").onclick = () => {
+  startCamera(async barcode => {
+    $("editBarcode").value = barcode;
+    await findProductForEditing();
+  });
+};
 </script>
 </body>
 </html>
