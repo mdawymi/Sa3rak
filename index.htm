@@ -15,9 +15,15 @@ header{background:linear-gradient(135deg,#087e67,#075b4d);color:white;padding:20
 .top{display:flex;align-items:center;justify-content:space-between}
 .logo{font-size:29px;font-weight:bold}
 .subtitle{margin-top:8px;color:#d9f5ec;font-size:14px}
-.menu-button{border:0;background:#ffffff20;color:white;border-radius:12px;width:43px;height:43px;font-size:25px}
-#menu{position:absolute;left:18px;top:72px;background:white;color:#183b33;border-radius:13px;padding:8px;width:200px;box-shadow:0 8px 25px #0002;z-index:20}
+.header-actions{display:flex;gap:8px;align-items:center}
+.menu-button{border:0;background:#ffffff20;color:white;border-radius:12px;width:43px;height:43px;font-size:25px;position:relative}
+#menu{position:absolute;left:18px;top:72px;background:white;color:#183b33;border-radius:13px;padding:8px;width:200px;box-shadow:0 8px 25px #0002;z-index:40}
 #menu button{display:block;width:100%;text-align:right;border:0;background:white;padding:13px;color:#183b33;border-radius:8px;font-size:15px}
+#notificationPanel{position:absolute;right:15px;left:15px;top:80px;background:white;color:#183b33;border-radius:15px;padding:15px;box-shadow:0 8px 25px #0002;z-index:35;max-height:380px;overflow:auto}
+.notification-item{padding:12px;border-bottom:1px solid #e5eee9;line-height:1.7;cursor:pointer;border-radius:9px}
+.notification-item.unread{background:#edf8f3;border-right:4px solid #087e67}
+.notification-date{font-size:12px;color:#81918b;margin-top:5px}
+.notification-empty{padding:12px;color:#71827d;line-height:1.7}
 main{max-width:540px;margin:25px auto;padding:0 16px}
 .card{background:white;border-radius:20px;padding:20px 17px;box-shadow:0 5px 22px #123c3010;margin-bottom:17px}
 h2{margin:0 0 12px;font-size:21px}
@@ -62,12 +68,25 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
 <header>
   <div class="top">
     <div class="logo">سعرك.</div>
-    <button class="menu-button" id="menuButton">⋮</button>
+    <div class="header-actions">
+      <button class="menu-button" id="notificationButton" title="الإشعارات">
+        🔔
+        <span id="notificationBadge" class="hidden" style="position:absolute;top:-5px;right:-5px;background:#ef4444;color:white;border-radius:50%;font-size:11px;min-width:18px;height:18px;padding:2px">0</span>
+      </button>
+      <button class="menu-button" id="menuButton">⋮</button>
+    </div>
   </div>
   <div class="subtitle">قارن الأسعار واعرف وين التوفير</div>
+
   <div id="menu" class="hidden">
     <button id="ownerMenuButton">🏪 منطقة صاحب المتجر</button>
     <button id="settingsMenuButton">⚙️ الإعدادات</button>
+  </div>
+
+  <div id="notificationPanel" class="hidden">
+    <h3 style="margin:0 0 12px">🔔 الإشعارات</h3>
+    <div id="notificationsList" class="notification-empty">افتح الإشعارات لعرض آخر التنبيهات.</div>
+    <button id="refreshNotifications" class="secondary-button">تحديث الإشعارات</button>
   </div>
 </header>
 
@@ -120,7 +139,6 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
 
     <div id="ownerDashboard" class="hidden">
       <div class="message" id="ownerWelcome"></div>
-
       <div class="item-card">
         <h3>📍 موقع متجرك</h3>
         <p class="small-note">اضغط لتحديد موقع متجرك الحالي بعد السماح للجهاز باستخدام الموقع.</p>
@@ -198,6 +216,7 @@ function showSection(sectionId) {
     .forEach(id => $(id).classList.add("hidden"));
   $(sectionId).classList.remove("hidden");
   $("menu").classList.add("hidden");
+  $("notificationPanel").classList.add("hidden");
 }
 
 function ownerMessage(message) {
@@ -258,6 +277,7 @@ function requestDeviceLocation() {
   });
 }
 
+// موقع الزبون
 $("customerLocationButton").onclick = async () => {
   const button = $("customerLocationButton");
   button.disabled = true;
@@ -275,7 +295,11 @@ $("customerLocationButton").onclick = async () => {
   }
 };
 
-$("menuButton").onclick = () => $("menu").classList.toggle("hidden");
+// القوائم
+$("menuButton").onclick = () => {
+  $("notificationPanel").classList.add("hidden");
+  $("menu").classList.toggle("hidden");
+};
 $("ownerMenuButton").onclick = async () => {
   showSection("ownerSection");
   clearOwnerMessage();
@@ -319,6 +343,11 @@ async function comparePrices() {
   const barcode = $("barcodeInput").value.trim();
   if (!barcode) {
     alert("أدخل رقم الباركود أولاً");
+    return;
+  }
+
+  if (!supabaseClient) {
+    showError("تعذر الاتصال بخدمة قاعدة البيانات.");
     return;
   }
 
@@ -571,6 +600,7 @@ function showDashboard() {
   $("ownerWelcome").textContent =
     "المتجر: "+(currentStore?.name||"متجرك")+" — "+(currentStore?.city||"");
   updateStoreLocationStatus();
+  loadNotifications();
 }
 
 function updateStoreLocationStatus() {
@@ -582,6 +612,10 @@ function updateStoreLocationStatus() {
 }
 
 async function checkLogin() {
+  if (!supabaseClient) {
+    ownerMessage("تعذر الاتصال بخدمة قاعدة البيانات.");
+    return;
+  }
   const {data,error} = await supabaseClient.auth.getSession();
   if (error) {
     ownerMessage("تعذر التحقق من تسجيل الدخول: "+error.message);
@@ -682,6 +716,10 @@ $("saveProductButton").onclick = async () => {
   const container = $("newContainer").value.trim();
   const price = Number($("newPrice").value);
 
+  if (!currentUser||!currentStore) {
+    ownerMessage("سجّل الدخول أولاً.");
+    return;
+  }
   if (!barcode||!productName||!Number.isFinite(price)||price<=0) {
     ownerMessage("تأكد من مسح الباركود وإدخال اسم المنتج وسعر صحيح.");
     return;
@@ -838,9 +876,108 @@ $("logoutButton").onclick = async () => {
   currentStore = null;
   $("authArea").classList.remove("hidden");
   $("ownerDashboard").classList.add("hidden");
+  $("notificationBadge").classList.add("hidden");
+  $("notificationPanel").classList.add("hidden");
+  $("notificationsList").textContent = "سجّل الدخول لعرض إشعارات حسابك.";
   clearOwnerMessage();
   ownerMessage("تم تسجيل الخروج.");
 };
+
+// نظام الإشعارات
+async function loadNotifications() {
+  const list = $("notificationsList");
+  const badge = $("notificationBadge");
+
+  if (!currentUser) {
+    list.textContent = "الإشعارات متاحة بعد تسجيل الدخول بحساب صاحب المتجر.";
+    badge.classList.add("hidden");
+    return;
+  }
+
+  list.textContent = "جاري تحميل الإشعارات...";
+
+  try {
+    const {data,error} = await supabaseClient
+      .from("notifications")
+      .select("*")
+      .eq("user_id",currentUser.id)
+      .order("created_at",{ascending:false})
+      .limit(30);
+
+    if (error) throw error;
+
+    const notifications = data || [];
+    const unreadCount = notifications.filter(n => !n.is_read).length;
+
+    badge.textContent = unreadCount > 9 ? "9+" : String(unreadCount);
+    badge.classList.toggle("hidden",unreadCount===0);
+
+    list.innerHTML = "";
+
+    if (!notifications.length) {
+      list.textContent = "ما عندك إشعارات حالياً.";
+      list.className = "notification-empty";
+      return;
+    }
+
+    list.className = "";
+
+    notifications.forEach(notification => {
+      const item = document.createElement("div");
+      item.className = "notification-item" +
+        (!notification.is_read ? " unread" : "");
+
+      const title = document.createElement("strong");
+      title.textContent = notification.title || "إشعار جديد";
+
+      const message = document.createElement("div");
+      message.textContent = notification.message || "";
+
+      const date = document.createElement("div");
+      date.className = "notification-date";
+      date.textContent = notification.created_at
+        ? new Date(notification.created_at).toLocaleString("ar")
+        : "";
+
+      item.append(title,message,date);
+
+      item.onclick = async () => {
+        if (!notification.is_read) {
+          const {error:updateError} = await supabaseClient
+            .from("notifications")
+            .update({is_read:true})
+            .eq("id",notification.id)
+            .eq("user_id",currentUser.id);
+
+          if (updateError) {
+            alert("تعذر تحديث الإشعار: "+updateError.message);
+            return;
+          }
+
+          notification.is_read = true;
+          await loadNotifications();
+        }
+      };
+
+      list.appendChild(item);
+    });
+
+  } catch(error) {
+    list.textContent = "تعذر تحميل الإشعارات: "+error.message;
+    list.className = "notification-empty";
+  }
+}
+
+$("notificationButton").onclick = async () => {
+  $("menu").classList.add("hidden");
+  $("notificationPanel").classList.toggle("hidden");
+
+  if (!$("notificationPanel").classList.contains("hidden")) {
+    await loadNotifications();
+  }
+};
+
+$("refreshNotifications").onclick = loadNotifications;
 
 // تشغيل قارئ الباركود
 async function startCamera(onScan) {
@@ -920,6 +1057,11 @@ $("editBarcodeCamera").onclick = () => {
     await findProductForEditing();
   });
 };
+
+// التحقق من توفر اتصال قاعدة البيانات
+if (!supabaseClient) {
+  console.error("Supabase library did not load.");
+}
 </script>
 </body>
 </html>
