@@ -77,12 +77,10 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
     </div>
   </div>
   <div class="subtitle">قارن الأسعار واعرف وين التوفير</div>
-
   <div id="menu" class="hidden">
     <button id="ownerMenuButton">🏪 منطقة صاحب المتجر</button>
     <button id="settingsMenuButton">⚙️ الإعدادات</button>
   </div>
-
   <div id="notificationPanel" class="hidden">
     <h3 style="margin:0 0 12px">🔔 الإشعارات</h3>
     <div id="notificationsList" class="notification-empty">افتح الإشعارات لعرض آخر التنبيهات.</div>
@@ -101,6 +99,8 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
     <button class="secondary-button" id="customerLocationButton">📍 استخدم موقعي لترتيب المتاجر حسب القرب</button>
     <div class="location-status" id="customerLocationStatus">مشاركة الموقع اختيارية، ولا يتم حفظ موقعك في قاعدة البيانات.</div>
     <button class="main-button" id="compareButton">قارن الأسعار</button>
+    <button class="secondary-button" id="enablePushButton">🔔 تفعيل الإشعارات</button>
+    <div class="small-note" id="pushStatus">فعّل الإشعارات لتصلك تنبيهات الأسعار الجديدة.</div>
   </section>
 
   <section class="card hidden" id="resultsSection">
@@ -145,12 +145,10 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
         <button class="secondary-button" id="storeLocationButton">تحديد موقع المتجر الحالي</button>
         <div class="location-status" id="storeLocationStatus"></div>
       </div>
-
       <div class="owner-tabs">
         <button id="addProductTab" class="active">إضافة منتج</button>
         <button id="editPriceTab">تعديل الأسعار</button>
       </div>
-
       <div id="addProductArea">
         <h3>تسجيل منتج جديد</h3>
         <p class="small-note">امسح باركود المنتج بالكاميرا حتى نبحث عنه تلقائياً.</p>
@@ -166,7 +164,6 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
         <input id="newPrice" type="number" min="0" step="0.01" placeholder="السعر بالشيكل">
         <button class="main-button" id="saveProductButton">حفظ المنتج والسعر</button>
       </div>
-
       <div id="editPriceArea" class="hidden">
         <h3>تعديل سعر منتج</h3>
         <p class="small-note">امسح باركود المنتج حتى يظهر المنتج وسعره الحالي في متجرك.</p>
@@ -183,7 +180,6 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
       </div>
       <button class="secondary-button" id="logoutButton">تسجيل الخروج</button>
     </div>
-
     <div id="ownerMessage" class="message hidden"></div>
     <button class="back-button" id="ownerBackButton">← رجوع</button>
   </section>
@@ -883,7 +879,7 @@ $("logoutButton").onclick = async () => {
   ownerMessage("تم تسجيل الخروج.");
 };
 
-// نظام الإشعارات
+// نظام الإشعارات داخل التطبيق
 async function loadNotifications() {
   const list = $("notificationsList");
   const badge = $("notificationBadge");
@@ -971,7 +967,6 @@ async function loadNotifications() {
 $("notificationButton").onclick = async () => {
   $("menu").classList.add("hidden");
   $("notificationPanel").classList.toggle("hidden");
-
   if (!$("notificationPanel").classList.contains("hidden")) {
     await loadNotifications();
   }
@@ -1058,14 +1053,92 @@ $("editBarcodeCamera").onclick = () => {
   });
 };
 
+// تفعيل اشتراك الإشعارات للزبون
+const SARAK_PUSH_PUBLIC_KEY =
+  "BF11xenLuY3yJWVwmzLZSvtfSXTilt__tUMyHlB38C-dmPRgSGVH2yqULZrwbtdJwd3_msq3dMeiF3gPfutZARU";
+
+function pushKeyToBytes(base64String) {
+  const padding = "=".repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding)
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
+  const raw = atob(base64);
+  return Uint8Array.from(raw, char => char.charCodeAt(0));
+}
+
+$("enablePushButton").onclick = async () => {
+  const button = $("enablePushButton");
+  const status = $("pushStatus");
+
+  if (!supabaseClient) {
+    alert("تعذر الاتصال بقاعدة البيانات.");
+    return;
+  }
+
+  if (!("serviceWorker" in navigator) ||
+      !("PushManager" in window) ||
+      !("Notification" in window)) {
+    alert("متصفحك لا يدعم الإشعارات.");
+    return;
+  }
+
+  if (!window.isSecureContext) {
+    alert("الإشعارات تحتاج رابط HTTPS.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "جاري تفعيل الإشعارات...";
+
+  try {
+    const permission = await Notification.requestPermission();
+
+    if (permission !== "granted") {
+      throw new Error("لم تسمح للتطبيق بإرسال الإشعارات.");
+    }
+
+    const registration = await navigator.serviceWorker.ready;
+    let subscription = await registration.pushManager.getSubscription();
+
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: pushKeyToBytes(SARAK_PUSH_PUBLIC_KEY)
+      });
+    }
+
+    const {error} = await supabaseClient.rpc(
+      "save_notification_subscription",
+      {
+        p_endpoint: subscription.endpoint,
+        p_subscription: subscription.toJSON(),
+        p_latitude: null,
+        p_longitude: null,
+        p_radius_km: 5
+      }
+    );
+
+    if (error) throw error;
+
+    button.textContent = "✓ الإشعارات مفعّلة";
+    status.textContent = "تم حفظ اشتراك هذا الجهاز.";
+    alert("تم تفعيل الإشعارات وحفظ اشتراك هاتفك.");
+  } catch(error) {
+    console.error("Push subscription error:", error);
+    button.textContent = "🔔 إعادة تفعيل الإشعارات";
+    status.textContent = "تعذر التفعيل. حاول مرة أخرى.";
+    alert("تعذر التفعيل: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+};
+
 // التحقق من توفر اتصال قاعدة البيانات
 if (!supabaseClient) {
   console.error("Supabase library did not load.");
 }
 
-</script>
-
-<script>
+// تسجيل ملف استقبال الإشعارات
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -1077,6 +1150,5 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
-
 </body>
 </html>
