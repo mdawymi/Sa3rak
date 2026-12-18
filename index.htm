@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#087e67">
-  <link rel="manifest" href="./manifest.json">
+<link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>سعرك</title>
@@ -368,7 +368,7 @@ async function comparePrices() {
 
     const product = products[0];
     $("resultMessage").textContent =
-      "المنتج: "+(product.product||"منتج")+
+      "المنتج: "+(product.name||"منتج")+
       (product.brand?" — الماركة: "+product.brand:"")+
       (product.size?" — الحجم: "+product.size:"")+
       " — الباركود: "+barcode;
@@ -686,7 +686,7 @@ async function lookupProductForAdding(barcode) {
 
     if (data && data.length) {
       const product = data[0];
-      $("newProductName").value = product.product||"";
+      $("newProductName").value = product.name||"";
       $("newBrand").value = product.brand||"";
       $("newSize").value = product.size||"";
       $("newContainer").value = product.container||"";
@@ -704,6 +704,19 @@ async function lookupProductForAdding(barcode) {
   } catch(error) {
     ownerMessage("تعذر البحث عن المنتج: "+error.message);
   }
+}
+
+// تفريغ النموذج بعد نجاح الحفظ وتجهيزه للمنتج التالي
+function resetAddProductForm() {
+  $("newBarcode").value = "";
+  $("newProductName").value = "";
+  $("newBrand").value = "";
+  $("newSize").value = "";
+  $("newContainer").value = "";
+  $("newPrice").value = "";
+  $("addProductInfo").textContent = "";
+  $("addProductInfo").classList.add("hidden");
+  $("newBarcode").focus();
 }
 
 // إضافة منتج وسعر
@@ -739,11 +752,10 @@ $("saveProductButton").onclick = async () => {
         .from("products")
         .insert({
           barcode,
-          product:productName,
+          name:productName,
           brand:brand||null,
           size:size||null,
-          container:container||null,
-          creator:currentUser.id
+          container:container||null
         })
         .select().single();
       if (productError) throw productError;
@@ -751,14 +763,8 @@ $("saveProductButton").onclick = async () => {
     }
 
     await saveOffer(product.id,price);
-    ownerMessage("تم حفظ المنتج والسعر بنجاح.");
-    $("newBarcode").value = "";
-    $("newProductName").value = "";
-    $("newBrand").value = "";
-    $("newSize").value = "";
-    $("newContainer").value = "";
-    $("newPrice").value = "";
-    $("addProductInfo").classList.add("hidden");
+    ownerMessage("تم حفظ المنتج والسعر بنجاح. يمكنك إضافة المنتج التالي.");
+    resetAddProductForm();
   } catch(error) {
     ownerMessage("تعذر حفظ المنتج أو السعر: "+error.message);
   } finally {
@@ -824,12 +830,12 @@ async function findProductForEditing() {
 
     if (!offer||!offer.length) {
       $("editProductInfo").textContent =
-        "المنتج: "+selectedProduct.product+" — هذا المنتج لا يوجد له سعر مسجل في متجرك.";
+        "المنتج: "+selectedProduct.name+" — هذا المنتج لا يوجد له سعر مسجل في متجرك.";
       return;
     }
 
     $("editProductInfo").textContent =
-      "المنتج: "+selectedProduct.product+
+      "المنتج: "+selectedProduct.name+
       (selectedProduct.brand?" — الماركة: "+selectedProduct.brand:"")+
       (selectedProduct.size?" — الحجم: "+selectedProduct.size:"")+
       " — السعر الحالي: "+offer[0].price+" ₪";
@@ -854,7 +860,7 @@ $("updatePriceButton").onclick = async () => {
     await saveOffer(selectedProduct.id,price);
     ownerMessage("تم تحديث السعر بنجاح.");
     $("editProductInfo").textContent =
-      "المنتج: "+selectedProduct.product+" — السعر الجديد: "+price+" ₪";
+      "المنتج: "+selectedProduct.name+" — السعر الجديد: "+price+" ₪";
   } catch(error) {
     ownerMessage("تعذر تحديث السعر: "+error.message);
   } finally {
