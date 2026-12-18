@@ -1,0 +1,13 @@
+{
+  "name": "سعرك",
+  "short_name": "سعرك",
+  "description": "قارن أسعار المنتجات في فلسطين",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#087e67",
+  "orientation": "portrait"
+}
