@@ -1062,6 +1062,21 @@ $("editBarcodeCamera").onclick = () => {
 if (!supabaseClient) {
   console.error("Supabase library did not load.");
 }
+
 </script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", async () => {
+    try {
+      await navigator.serviceWorker.register("./sw.js");
+      console.log("Service Worker registered");
+    } catch (error) {
+      console.error("Service Worker error:", error);
+    }
+  });
+}
+</script>
+
 </body>
 </html>
