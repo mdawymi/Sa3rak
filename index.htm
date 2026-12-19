@@ -11,6 +11,7 @@
 <title>سعرك</title>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f7f6;color:#183b33}
@@ -55,18 +56,25 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
 .offer-price{color:#087e67;font-size:22px;font-weight:bold;margin-bottom:7px}
 .offer-store{font-weight:bold;margin-bottom:5px}
 .offer-location{color:#71827d;font-size:13px;line-height:1.7}
+.store-link{border:0;background:transparent;color:#087e67;font-weight:bold;font-size:16px;padding:0;text-align:right;text-decoration:underline;text-underline-offset:3px}
+.store-link:active{opacity:.7}
 .owner-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}
 .owner-tabs button{border:0;border-radius:10px;padding:11px;background:#e8f4f0;color:#087e67}
 .owner-tabs button.active{background:#087e67;color:white}
 .small-note{font-size:13px;color:#71827d;line-height:1.7}
 .item-card{border:1px solid #e0eee9;border-radius:13px;padding:13px;margin:10px 0}
 .location-status{font-size:13px;color:#71827d;line-height:1.7;margin-top:8px}
+.store-product{border:1px solid #e0eee9;border-radius:14px;padding:14px;margin:10px 0;background:#fbfdfc}
+.store-product-name{font-size:16px;font-weight:bold;margin-bottom:7px}
+.store-product-price{font-size:21px;color:#087e67;font-weight:bold;margin-top:8px}
+.store-product-details{font-size:13px;color:#71827d;line-height:1.8}
 #scannerOverlay{position:fixed;inset:0;z-index:9999;background:#102c25;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
 #reader{width:100%;max-width:430px;background:white;border-radius:15px;overflow:hidden}
 #cameraMessage{text-align:center;line-height:1.7;margin:15px 0;color:#e0f5ed}
 .close-camera{margin-top:20px;padding:14px 30px;border:0;border-radius:12px;background:#0b9877;color:white;font-size:16px}
 </style>
 </head>
+
 <body>
 <header>
   <div class="top">
@@ -80,10 +88,12 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
     </div>
   </div>
   <div class="subtitle">قارن الأسعار واعرف وين التوفير</div>
+
   <div id="menu" class="hidden">
     <button id="ownerMenuButton">🏪 منطقة صاحب المتجر</button>
     <button id="settingsMenuButton">⚙️ الإعدادات</button>
   </div>
+
   <div id="notificationPanel" class="hidden">
     <h3 style="margin:0 0 12px">🔔 الإشعارات</h3>
     <div id="notificationsList" class="notification-empty">افتح الإشعارات لعرض آخر التنبيهات.</div>
@@ -113,6 +123,19 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
     <button class="back-button" id="backButton">← رجوع</button>
   </section>
 
+  <!-- صفحة المتجر العامة الجديدة -->
+  <section class="card hidden" id="storeSection">
+    <h2 id="publicStoreName">صفحة المتجر</h2>
+    <div id="publicStoreAddress" class="message">جاري تحميل بيانات المتجر...</div>
+
+    <h3>منتجات وأسعار المتجر</h3>
+    <input id="storeProductsSearch" placeholder="ابحث داخل منتجات هذا المتجر">
+
+    <div id="publicStoreProducts"></div>
+
+    <button class="back-button" id="storeBackButton">← رجوع لنتائج المقارنة</button>
+  </section>
+
   <section class="card hidden" id="ownerSection">
     <h2>منطقة صاحب المتجر</h2>
     <div id="authArea">
@@ -120,12 +143,14 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
         <button id="loginTab" class="active">تسجيل الدخول</button>
         <button id="registerTab">تسجيل متجر جديد</button>
       </div>
+
       <div id="loginForm">
         <p class="description">أدخل بريدك الإلكتروني وكلمة المرور.</p>
         <input id="loginEmail" type="email" placeholder="البريد الإلكتروني">
         <input id="loginPassword" type="password" placeholder="كلمة المرور">
         <button class="main-button" id="loginButton">دخول</button>
       </div>
+
       <div id="registerForm" class="hidden">
         <p class="description">سجّل بياناتك وبيانات متجرك.</p>
         <input id="ownerName" placeholder="اسم صاحب المتجر">
@@ -142,16 +167,19 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
 
     <div id="ownerDashboard" class="hidden">
       <div class="message" id="ownerWelcome"></div>
+
       <div class="item-card">
         <h3>📍 موقع متجرك</h3>
         <p class="small-note">اضغط لتحديد موقع متجرك الحالي بعد السماح للجهاز باستخدام الموقع.</p>
         <button class="secondary-button" id="storeLocationButton">تحديد موقع المتجر الحالي</button>
         <div class="location-status" id="storeLocationStatus"></div>
       </div>
+
       <div class="owner-tabs">
         <button id="addProductTab" class="active">إضافة منتج</button>
         <button id="editPriceTab">تعديل الأسعار</button>
       </div>
+
       <div id="addProductArea">
         <h3>تسجيل منتج جديد</h3>
         <p class="small-note">امسح باركود المنتج بالكاميرا حتى نبحث عنه تلقائياً.</p>
@@ -167,6 +195,7 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
         <input id="newPrice" type="number" min="0" step="0.01" placeholder="السعر بالشيكل">
         <button class="main-button" id="saveProductButton">حفظ المنتج والسعر</button>
       </div>
+
       <div id="editPriceArea" class="hidden">
         <h3>تعديل سعر منتج</h3>
         <p class="small-note">امسح باركود المنتج حتى يظهر المنتج وسعره الحالي في متجرك.</p>
@@ -181,8 +210,10 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
           <button class="main-button" id="updatePriceButton">حفظ السعر الجديد</button>
         </div>
       </div>
+
       <button class="secondary-button" id="logoutButton">تسجيل الخروج</button>
     </div>
+
     <div id="ownerMessage" class="message hidden"></div>
     <button class="back-button" id="ownerBackButton">← رجوع</button>
   </section>
@@ -193,6 +224,7 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
     <button class="back-button" id="settingsBackButton">← رجوع</button>
   </section>
 </main>
+
 <footer>سعرك © 2026</footer>
 
 <script>
@@ -205,14 +237,16 @@ let currentUser = null;
 let currentStore = null;
 let selectedProduct = null;
 let customerLocation = null;
+let publicStoreProducts = [];
 
 const supabaseClient = window.supabase
   ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)
   : null;
 
 function showSection(sectionId) {
-  ["homeSection","resultsSection","ownerSection","settingsSection"]
+  ["homeSection","resultsSection","storeSection","ownerSection","settingsSection"]
     .forEach(id => $(id).classList.add("hidden"));
+
   $(sectionId).classList.remove("hidden");
   $("menu").classList.add("hidden");
   $("notificationPanel").classList.add("hidden");
@@ -299,15 +333,18 @@ $("menuButton").onclick = () => {
   $("notificationPanel").classList.add("hidden");
   $("menu").classList.toggle("hidden");
 };
+
 $("ownerMenuButton").onclick = async () => {
   showSection("ownerSection");
   clearOwnerMessage();
   await checkLogin();
 };
+
 $("settingsMenuButton").onclick = () => showSection("settingsSection");
 $("backButton").onclick = () => showSection("homeSection");
 $("ownerBackButton").onclick = () => showSection("homeSection");
 $("settingsBackButton").onclick = () => showSection("homeSection");
+$("storeBackButton").onclick = () => showSection("resultsSection");
 
 $("loginTab").onclick = () => {
   $("loginTab").classList.add("active");
@@ -337,9 +374,136 @@ $("editPriceTab").onclick = () => {
   $("addProductArea").classList.add("hidden");
 };
 
+// صفحة المتجر العامة
+async function openPublicStore(storeId) {
+  if (!storeId) {
+    alert("معرّف المتجر غير متوفر.");
+    return;
+  }
+
+  showSection("storeSection");
+  $("publicStoreName").textContent = "جاري تحميل المتجر...";
+  $("publicStoreAddress").textContent = "";
+  $("publicStoreProducts").textContent = "جاري تحميل المنتجات...";
+  $("storeProductsSearch").value = "";
+  publicStoreProducts = [];
+
+  try {
+    const {data:store,error:storeError} = await supabaseClient
+      .from("stores")
+      .select("id,name,city,neighborhood,street")
+      .eq("id",storeId)
+      .single();
+
+    if (storeError) throw storeError;
+
+    $("publicStoreName").textContent = store.name || "المتجر";
+
+    const address = [
+      store.city,
+      store.neighborhood,
+      store.street
+    ].filter(Boolean).join(" — ");
+
+    $("publicStoreAddress").textContent =
+      "📍 العنوان: " + (address || "لم يتم تسجيل عنوان المتجر.");
+
+    const {data:offers,error:offersError} = await supabaseClient
+      .from("price_offers")
+      .select(`
+        price,
+        updated_at,
+        products (
+          name,
+          barcode,
+          brand,
+          size,
+          container
+        )
+      `)
+      .eq("store_id",storeId)
+      .order("updated_at",{ascending:false});
+
+    if (offersError) throw offersError;
+
+    publicStoreProducts = (offers || []).filter(offer => offer.products);
+    renderPublicStoreProducts();
+
+  } catch(error) {
+    console.error("Public store error:",error);
+    $("publicStoreProducts").textContent =
+      "تعذر تحميل المتجر أو منتجاته. قد تكون صلاحيات القراءة العامة في Supabase غير مفعّلة. التفاصيل: " +
+      (error.message || "خطأ غير معروف");
+  }
+}
+
+function renderPublicStoreProducts() {
+  const container = $("publicStoreProducts");
+  const search = $("storeProductsSearch").value.trim().toLowerCase();
+
+  container.innerHTML = "";
+
+  const filtered = publicStoreProducts.filter(offer => {
+    const product = offer.products || {};
+    const searchable = [
+      product.name,
+      product.barcode,
+      product.brand,
+      product.size,
+      product.container
+    ].filter(Boolean).join(" ").toLowerCase();
+
+    return searchable.includes(search);
+  });
+
+  if (!filtered.length) {
+    container.textContent = search
+      ? "ما لقينا منتجات تطابق بحثك."
+      : "هذا المتجر لم يسجل منتجات وأسعاراً بعد.";
+    return;
+  }
+
+  filtered.forEach(offer => {
+    const product = offer.products || {};
+    const card = document.createElement("div");
+    card.className = "store-product";
+
+    const name = document.createElement("div");
+    name.className = "store-product-name";
+    name.textContent = product.name || "منتج";
+
+    const details = document.createElement("div");
+    details.className = "store-product-details";
+
+    const detailParts = [];
+    if (product.brand) detailParts.push("الماركة: " + product.brand);
+    if (product.size) detailParts.push("الحجم: " + product.size);
+    if (product.container) detailParts.push("النوع: " + product.container);
+    if (product.barcode) detailParts.push("الباركود: " + product.barcode);
+
+    details.textContent = detailParts.join(" — ");
+
+    const price = document.createElement("div");
+    price.className = "store-product-price";
+    price.textContent = offer.price + " ₪";
+
+    const updated = document.createElement("div");
+    updated.className = "store-product-details";
+    updated.textContent = offer.updated_at
+      ? "آخر تحديث للسعر: " + new Date(offer.updated_at).toLocaleDateString("ar")
+      : "";
+
+    card.append(name,details,price,updated);
+    container.appendChild(card);
+  });
+}
+
+$("storeProductsSearch").addEventListener("input",renderPublicStoreProducts);
+
 // البحث ومقارنة الأسعار
 async function comparePrices() {
   const barcode = $("barcodeInput").value.trim();
+
   if (!barcode) {
     alert("أدخل رقم الباركود أولاً");
     return;
@@ -358,7 +522,11 @@ async function comparePrices() {
 
   try {
     const {data:products,error:productError} = await supabaseClient
-      .from("products").select("*").eq("barcode",barcode).limit(1);
+      .from("products")
+      .select("*")
+      .eq("barcode",barcode)
+      .limit(1);
+
     if (productError) throw productError;
 
     if (!products || !products.length) {
@@ -367,6 +535,7 @@ async function comparePrices() {
     }
 
     const product = products[0];
+
     $("resultMessage").textContent =
       "المنتج: "+(product.name||"منتج")+
       (product.brand?" — الماركة: "+product.brand:"")+
@@ -375,9 +544,10 @@ async function comparePrices() {
 
     const {data:offers,error:offersError} = await supabaseClient
       .from("price_offers")
-      .select("price, updated_at, stores(name, city, neighborhood, street, latitude, longitude)")
+      .select("price, updated_at, stores(id, name, city, neighborhood, street, latitude, longitude)")
       .eq("product_id",product.id)
       .order("price",{ascending:true});
+
     if (offersError) throw offersError;
 
     if (!offers || !offers.length) {
@@ -393,12 +563,17 @@ async function comparePrices() {
           store.latitude != null && store.longitude != null) {
         const lat = Number(store.latitude);
         const lon = Number(store.longitude);
+
         if (Number.isFinite(lat) && Number.isFinite(lon)) {
           distance = calculateDistanceKm(
-            customerLocation.latitude,customerLocation.longitude,lat,lon
+            customerLocation.latitude,
+            customerLocation.longitude,
+            lat,
+            lon
           );
         }
       }
+
       return {...offer,store,distance};
     });
 
@@ -406,9 +581,11 @@ async function comparePrices() {
       prepared.sort((a,b) => {
         if (a.distance===null && b.distance!==null) return 1;
         if (a.distance!==null && b.distance===null) return -1;
+
         if (a.distance!==null && b.distance!==null && a.distance!==b.distance) {
           return a.distance-b.distance;
         }
+
         return Number(a.price)-Number(b.price);
       });
     } else {
@@ -416,6 +593,7 @@ async function comparePrices() {
     }
 
     const cheapestPrice = Math.min(...prepared.map(o => Number(o.price)));
+
     const nearestIndex = customerLocation
       ? prepared.findIndex(o => o.distance!==null)
       : -1;
@@ -431,7 +609,10 @@ async function comparePrices() {
       const store = offer.store;
       const card = document.createElement("div");
       card.className = "offer";
-      if (Number(offer.price)===cheapestPrice) card.classList.add("cheapest");
+
+      if (Number(offer.price)===cheapestPrice) {
+        card.classList.add("cheapest");
+      }
 
       if (index===nearestIndex) {
         const nearest = document.createElement("div");
@@ -451,9 +632,16 @@ async function comparePrices() {
       price.className = "offer-price";
       price.textContent = offer.price+" ₪";
 
-      const name = document.createElement("div");
-      name.className = "offer-store";
+      // اسم المتجر أصبح رابطاً لصفحته العامة
+      const name = document.createElement("button");
+      name.className = "store-link";
       name.textContent = store?.name || "متجر";
+
+      if (store?.id) {
+        name.onclick = () => openPublicStore(store.id);
+      } else {
+        name.disabled = true;
+      }
 
       const location = document.createElement("div");
       location.className = "offer-location";
@@ -477,6 +665,7 @@ async function comparePrices() {
 
       $("offersList").appendChild(card);
     });
+
   } catch(error) {
     console.error(error);
     showError("حدث خطأ أثناء البحث: "+(error.message||"خطأ غير معروف"));
@@ -485,11 +674,13 @@ async function comparePrices() {
     $("compareButton").textContent = "قارن الأسعار";
   }
 }
+
 $("compareButton").onclick = comparePrices;
 
 // إنشاء حساب صاحب المتجر
 $("registerButton").onclick = async () => {
   clearOwnerMessage();
+
   const ownerName = $("ownerName").value.trim();
   const storeName = $("storeName").value.trim();
   const email = $("registerEmail").value.trim();
@@ -503,6 +694,7 @@ $("registerButton").onclick = async () => {
     ownerMessage("يرجى تعبئة جميع الحقول.");
     return;
   }
+
   if (password.length<6) {
     ownerMessage("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
     return;
@@ -510,13 +702,21 @@ $("registerButton").onclick = async () => {
 
   $("registerButton").disabled = true;
   $("registerButton").textContent = "جاري إنشاء الحساب...";
+
   try {
     const {data,error} = await supabaseClient.auth.signUp({
-      email,password,
+      email,
+      password,
       options:{data:{
-        owner_name:ownerName,store_name:storeName,phone,city,neighborhood,street
+        owner_name:ownerName,
+        store_name:storeName,
+        phone,
+        city,
+        neighborhood,
+        street
       }}
     });
+
     if (error) throw error;
 
     if (data.user && data.session) {
@@ -539,6 +739,7 @@ $("registerButton").onclick = async () => {
 $("loginButton").onclick = async () => {
   const email = $("loginEmail").value.trim();
   const password = $("loginPassword").value;
+
   if (!email||!password) {
     ownerMessage("أدخل البريد الإلكتروني وكلمة المرور.");
     return;
@@ -546,9 +747,15 @@ $("loginButton").onclick = async () => {
 
   $("loginButton").disabled = true;
   $("loginButton").textContent = "جاري الدخول...";
+
   try {
-    const {data,error} = await supabaseClient.auth.signInWithPassword({email,password});
+    const {data,error} = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
     if (error) throw error;
+
     currentUser = data.user;
     await ensureStore();
     showDashboard();
@@ -564,7 +771,11 @@ $("loginButton").onclick = async () => {
 // التأكد من وجود متجر مرتبط بالحساب
 async function ensureStore() {
   const {data:stores,error} = await supabaseClient
-    .from("stores").select("*").eq("owner_id",currentUser.id).limit(1);
+    .from("stores")
+    .select("*")
+    .eq("owner_id",currentUser.id)
+    .limit(1);
+
   if (error) throw error;
 
   if (stores && stores.length) {
@@ -573,6 +784,7 @@ async function ensureStore() {
   }
 
   const meta = currentUser.user_metadata || {};
+
   if (!meta.store_name) {
     throw new Error("لا توجد بيانات متجر مرتبطة بهذا الحساب. تواصل معنا لمراجعة التسجيل.");
   }
@@ -587,7 +799,8 @@ async function ensureStore() {
       neighborhood:meta.neighborhood,
       street:meta.street
     })
-    .select().single();
+    .select()
+    .single();
 
   if (insertError) throw insertError;
   currentStore = newStore;
@@ -596,8 +809,10 @@ async function ensureStore() {
 function showDashboard() {
   $("authArea").classList.add("hidden");
   $("ownerDashboard").classList.remove("hidden");
+
   $("ownerWelcome").textContent =
     "المتجر: "+(currentStore?.name||"متجرك")+" — "+(currentStore?.city||"");
+
   updateStoreLocationStatus();
   loadNotifications();
 }
@@ -615,7 +830,9 @@ async function checkLogin() {
     ownerMessage("تعذر الاتصال بخدمة قاعدة البيانات.");
     return;
   }
+
   const {data,error} = await supabaseClient.auth.getSession();
+
   if (error) {
     ownerMessage("تعذر التحقق من تسجيل الدخول: "+error.message);
     return;
@@ -623,6 +840,7 @@ async function checkLogin() {
 
   if (data.session) {
     currentUser = data.session.user;
+
     try {
       await ensureStore();
       showDashboard();
@@ -639,7 +857,7 @@ async function checkLogin() {
   }
 }
 
-// تحديد وحفظ موقع المتجر بعد موافقة صاحبه
+// تحديد وحفظ موقع المتجر
 $("storeLocationButton").onclick = async () => {
   if (!currentUser||!currentStore) {
     ownerMessage("سجّل الدخول أولاً.");
@@ -652,6 +870,7 @@ $("storeLocationButton").onclick = async () => {
 
   try {
     const location = await requestDeviceLocation();
+
     const {data,error} = await supabaseClient
       .from("stores")
       .update({
@@ -659,9 +878,11 @@ $("storeLocationButton").onclick = async () => {
         longitude:location.longitude
       })
       .eq("id",currentStore.id)
-      .select().single();
+      .select()
+      .single();
 
     if (error) throw error;
+
     currentStore = data;
     updateStoreLocationStatus();
     ownerMessage("تم حفظ موقع متجرك بنجاح.");
@@ -677,19 +898,26 @@ $("storeLocationButton").onclick = async () => {
 async function lookupProductForAdding(barcode) {
   $("addProductInfo").classList.add("hidden");
   $("addProductInfo").textContent = "";
+
   if (!barcode) return;
 
   try {
     const {data,error} = await supabaseClient
-      .from("products").select("*").eq("barcode",barcode).limit(1);
+      .from("products")
+      .select("*")
+      .eq("barcode",barcode)
+      .limit(1);
+
     if (error) throw error;
 
     if (data && data.length) {
       const product = data[0];
+
       $("newProductName").value = product.name||"";
       $("newBrand").value = product.brand||"";
       $("newSize").value = product.size||"";
       $("newContainer").value = product.container||"";
+
       $("addProductInfo").textContent =
         "✓ المنتج موجود في قاعدة البيانات. تم تعبئة بياناته تلقائياً. أدخل السعر لمتجرك.";
     } else {
@@ -697,16 +925,18 @@ async function lookupProductForAdding(barcode) {
       $("newBrand").value = "";
       $("newSize").value = "";
       $("newContainer").value = "";
+
       $("addProductInfo").textContent =
         "هذا الباركود غير مسجل من قبل. أدخل بيانات المنتج لأول مرة ثم السعر.";
     }
+
     $("addProductInfo").classList.remove("hidden");
   } catch(error) {
     ownerMessage("تعذر البحث عن المنتج: "+error.message);
   }
 }
 
-// تفريغ النموذج بعد نجاح الحفظ وتجهيزه للمنتج التالي
+// تفريغ النموذج بعد نجاح الحفظ
 function resetAddProductForm() {
   $("newBarcode").value = "";
   $("newProductName").value = "";
@@ -732,6 +962,7 @@ $("saveProductButton").onclick = async () => {
     ownerMessage("سجّل الدخول أولاً.");
     return;
   }
+
   if (!barcode||!productName||!Number.isFinite(price)||price<=0) {
     ownerMessage("تأكد من مسح الباركود وإدخال اسم المنتج وسعر صحيح.");
     return;
@@ -739,10 +970,16 @@ $("saveProductButton").onclick = async () => {
 
   $("saveProductButton").disabled = true;
   $("saveProductButton").textContent = "جاري الحفظ...";
+
   try {
     let product;
+
     const {data:existing,error:searchError} = await supabaseClient
-      .from("products").select("*").eq("barcode",barcode).limit(1);
+      .from("products")
+      .select("*")
+      .eq("barcode",barcode)
+      .limit(1);
+
     if (searchError) throw searchError;
 
     if (existing && existing.length) {
@@ -757,14 +994,18 @@ $("saveProductButton").onclick = async () => {
           size:size||null,
           container:container||null
         })
-        .select().single();
+        .select()
+        .single();
+
       if (productError) throw productError;
       product = newProduct;
     }
 
     await saveOffer(product.id,price);
+
     ownerMessage("تم حفظ المنتج والسعر بنجاح. يمكنك إضافة المنتج التالي.");
     resetAddProductForm();
+
   } catch(error) {
     ownerMessage("تعذر حفظ المنتج أو السعر: "+error.message);
   } finally {
@@ -781,18 +1022,28 @@ async function saveOffer(productId,price) {
     .eq("store_id",currentStore.id)
     .eq("product_id",productId)
     .limit(1);
+
   if (searchError) throw searchError;
 
   if (existing && existing.length) {
     const {error} = await supabaseClient
       .from("price_offers")
-      .update({price,updated_at:new Date().toISOString()})
+      .update({
+        price,
+        updated_at:new Date().toISOString()
+      })
       .eq("id",existing[0].id);
+
     if (error) throw error;
   } else {
     const {error} = await supabaseClient
       .from("price_offers")
-      .insert({store_id:currentStore.id,product_id:productId,price});
+      .insert({
+        store_id:currentStore.id,
+        product_id:productId,
+        price
+      });
+
     if (error) throw error;
   }
 }
@@ -800,6 +1051,7 @@ async function saveOffer(productId,price) {
 // البحث عن منتج لتعديل سعره
 async function findProductForEditing() {
   const barcode = $("editBarcode").value.trim();
+
   $("editProductInfo").textContent = "";
   $("editPriceControls").classList.add("hidden");
   selectedProduct = null;
@@ -811,7 +1063,11 @@ async function findProductForEditing() {
 
   try {
     const {data,error} = await supabaseClient
-      .from("products").select("*").eq("barcode",barcode).limit(1);
+      .from("products")
+      .select("*")
+      .eq("barcode",barcode)
+      .limit(1);
+
     if (error) throw error;
 
     if (!data||!data.length) {
@@ -820,12 +1076,14 @@ async function findProductForEditing() {
     }
 
     selectedProduct = data[0];
+
     const {data:offer,error:offerError} = await supabaseClient
       .from("price_offers")
       .select("price")
       .eq("store_id",currentStore.id)
       .eq("product_id",selectedProduct.id)
       .limit(1);
+
     if (offerError) throw offerError;
 
     if (!offer||!offer.length) {
@@ -839,16 +1097,20 @@ async function findProductForEditing() {
       (selectedProduct.brand?" — الماركة: "+selectedProduct.brand:"")+
       (selectedProduct.size?" — الحجم: "+selectedProduct.size:"")+
       " — السعر الحالي: "+offer[0].price+" ₪";
+
     $("editPriceInput").value = offer[0].price;
     $("editPriceControls").classList.remove("hidden");
+
   } catch(error) {
     ownerMessage("حدث خطأ أثناء البحث: "+error.message);
   }
 }
+
 $("findProductButton").onclick = findProductForEditing;
 
 $("updatePriceButton").onclick = async () => {
   const price = Number($("editPriceInput").value);
+
   if (!selectedProduct||!Number.isFinite(price)||price<=0) {
     ownerMessage("أدخل سعراً صحيحاً.");
     return;
@@ -856,11 +1118,15 @@ $("updatePriceButton").onclick = async () => {
 
   $("updatePriceButton").disabled = true;
   $("updatePriceButton").textContent = "جاري الحفظ...";
+
   try {
     await saveOffer(selectedProduct.id,price);
+
     ownerMessage("تم تحديث السعر بنجاح.");
+
     $("editProductInfo").textContent =
       "المنتج: "+selectedProduct.name+" — السعر الجديد: "+price+" ₪";
+
   } catch(error) {
     ownerMessage("تعذر تحديث السعر: "+error.message);
   } finally {
@@ -872,6 +1138,7 @@ $("updatePriceButton").onclick = async () => {
 // تسجيل الخروج
 $("logoutButton").onclick = async () => {
   const {error} = await supabaseClient.auth.signOut();
+
   if (error) {
     ownerMessage("تعذر تسجيل الخروج: "+error.message);
     return;
@@ -879,11 +1146,13 @@ $("logoutButton").onclick = async () => {
 
   currentUser = null;
   currentStore = null;
+
   $("authArea").classList.remove("hidden");
   $("ownerDashboard").classList.add("hidden");
   $("notificationBadge").classList.add("hidden");
   $("notificationPanel").classList.add("hidden");
   $("notificationsList").textContent = "سجّل الدخول لعرض إشعارات حسابك.";
+
   clearOwnerMessage();
   ownerMessage("تم تسجيل الخروج.");
 };
@@ -929,6 +1198,7 @@ async function loadNotifications() {
 
     notifications.forEach(notification => {
       const item = document.createElement("div");
+
       item.className = "notification-item" +
         (!notification.is_read ? " unread" : "");
 
@@ -976,6 +1246,7 @@ async function loadNotifications() {
 $("notificationButton").onclick = async () => {
   $("menu").classList.add("hidden");
   $("notificationPanel").classList.toggle("hidden");
+
   if (!$("notificationPanel").classList.contains("hidden")) {
     await loadNotifications();
   }
@@ -989,34 +1260,43 @@ async function startCamera(onScan) {
     alert("افتح التطبيق من رابط HTTPS حتى تعمل الكاميرا.");
     return;
   }
+
   if (!window.Html5Qrcode) {
     alert("تعذر تحميل قارئ الباركود. تأكد من الإنترنت.");
     return;
   }
+
   if ($("scannerOverlay")) return;
 
   const overlay = document.createElement("div");
   overlay.id = "scannerOverlay";
+
   overlay.innerHTML = `
     <h2>امسح باركود المنتج</h2>
     <p id="cameraMessage">وجّه الكاميرا الخلفية نحو الباركود</p>
     <div id="reader"></div>
     <button class="close-camera" id="closeCameraButton">إغلاق الكاميرا</button>
   `;
+
   document.body.appendChild(overlay);
   $("closeCameraButton").onclick = closeCamera;
 
   try {
     scanner = new Html5Qrcode("reader");
+
     await scanner.start(
       {facingMode:"environment"},
       {fps:10,qrbox:{width:280,height:150},aspectRatio:1.7},
       async decodedText => {
         await closeCamera();
-        if (typeof onScan==="function") await onScan(decodedText);
+
+        if (typeof onScan==="function") {
+          await onScan(decodedText);
+        }
       },
       () => {}
     );
+
   } catch(error) {
     console.error(error);
     alert("تعذر تشغيل الكاميرا. تأكد من إذن الكاميرا في كروم.");
@@ -1032,8 +1312,10 @@ async function closeCamera() {
     } catch(error) {
       console.log(error);
     }
+
     scanner = null;
   }
+
   const overlay = $("scannerOverlay");
   if (overlay) overlay.remove();
 }
@@ -1062,16 +1344,19 @@ $("editBarcodeCamera").onclick = () => {
   });
 };
 
-// تفعيل اشتراك الإشعارات للزبون
+// تفعيل اشتراك الإشعارات
 const SARAK_PUSH_PUBLIC_KEY =
   "BF11xenLuY3yJWVwmzLZSvtfSXTilt__tUMyHlB38C-dmPRgSGVH2yqULZrwbtdJwd3_msq3dMeiF3gPfutZARU";
 
 function pushKeyToBytes(base64String) {
   const padding = "=".repeat((4 - base64String.length % 4) % 4);
+
   const base64 = (base64String + padding)
     .replace(/-/g, "+")
     .replace(/_/g, "/");
+
   const raw = atob(base64);
+
   return Uint8Array.from(raw, char => char.charCodeAt(0));
 }
 
@@ -1107,6 +1392,7 @@ $("enablePushButton").onclick = async () => {
     }
 
     const registration = await navigator.serviceWorker.ready;
+
     let subscription = await registration.pushManager.getSubscription();
 
     if (!subscription) {
@@ -1132,17 +1418,21 @@ $("enablePushButton").onclick = async () => {
     button.textContent = "✓ الإشعارات مفعّلة";
     status.textContent = "تم حفظ اشتراك هذا الجهاز.";
     alert("تم تفعيل الإشعارات وحفظ اشتراك هاتفك.");
+
   } catch(error) {
-    console.error("Push subscription error:", error);
+    console.error("Push subscription error:",error);
+
     button.textContent = "🔔 إعادة تفعيل الإشعارات";
     status.textContent = "تعذر التفعيل. حاول مرة أخرى.";
+
     alert("تعذر التفعيل: " + error.message);
+
   } finally {
     button.disabled = false;
   }
 };
 
-// التحقق من توفر اتصال قاعدة البيانات
+// التحقق من اتصال قاعدة البيانات
 if (!supabaseClient) {
   console.error("Supabase library did not load.");
 }
@@ -1153,8 +1443,8 @@ if ("serviceWorker" in navigator) {
     try {
       await navigator.serviceWorker.register("./sw.js");
       console.log("Service Worker registered");
-    } catch (error) {
-      console.error("Service Worker error:", error);
+    } catch(error) {
+      console.error("Service Worker error:",error);
     }
   });
 }
