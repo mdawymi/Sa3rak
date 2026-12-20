@@ -73,11 +73,8 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
 .category-chips{display:flex;gap:8px;overflow-x:auto;padding:5px 0 12px}
 .category-chip{white-space:nowrap;border:1px solid #cfe4dc;background:#f2f8f5;color:#087e67;padding:9px 14px;border-radius:22px}
 .category-chip.active{background:#087e67;color:white;border-color:#087e67}
-.category-management{border:1px solid #e0eee9;border-radius:12px;padding:11px;margin:9px 0}
-.category-management input{margin:0 0 7px}
-.category-actions{display:flex;gap:7px}
-.category-actions button{flex:1;border:0;border-radius:9px;padding:10px;background:#e8f4f0;color:#087e67}
-.category-actions .delete-category{background:#fff0ef;color:#b42318}
+.fixed-category-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.fixed-category-item{padding:10px;border:1px solid #e0eee9;border-radius:10px;background:#f8fbfa;color:#087e67;font-size:14px}
 .image-preview{width:100px;height:100px;object-fit:cover;border-radius:15px;margin-top:8px;background:#fff;border:1px solid #e0eee9}
 .product-image-actions{display:flex;gap:8px;margin:8px 0}
 .product-image-actions button{flex:1;border:0;border-radius:10px;padding:12px;background:#e8f4f0;color:#087e67;font-size:14px}
@@ -198,11 +195,9 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
       </div>
 
       <div class="item-card">
-        <h3>📂 إدارة أقسام المتجر</h3>
-        <p class="small-note">أضف أقساماً مثل الحليب والألبان، اللحوم، العصائر، المشروبات والمنظفات.</p>
-        <input id="newCategoryName" placeholder="اسم القسم الجديد">
-        <button class="secondary-button" id="addCategoryButton">＋ إضافة قسم</button>
-        <div id="ownerCategoriesList"></div>
+        <h3>📂 أقسام سعرك الموحدة</h3>
+        <p class="small-note">الأقسام موحّدة وثابتة في جميع المتاجر. اختر القسم المناسب عند إضافة كل منتج.</p>
+        <div id="ownerCategoriesList" class="fixed-category-list"></div>
       </div>
 
       <div class="owner-tabs">
@@ -235,8 +230,8 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
         <input id="newSize" placeholder="الحجم أو الوزن، مثال 2 لتر">
         <input id="newContainer" placeholder="العبوة أو النوع (اختياري)">
         <label class="small-note" for="newProductCategory">القسم الذي سيظهر فيه المنتج</label>
-        <select id="newProductCategory">
-          <option value="">بدون قسم</option>
+        <select id="newProductCategory" required>
+          <option value="">اختر القسم المناسب</option>
         </select>
         <input id="newPrice" type="number" min="0" step="0.01" placeholder="السعر بالشيكل">
         <button class="main-button" id="saveProductButton">حفظ المنتج والسعر</button>
@@ -285,6 +280,45 @@ let customerLocation = null;
 let publicStoreProducts = [];
 let publicStoreCategories = [];
 let selectedPublicCategory = "all";
+
+// أقسام موحّدة يديرها تطبيق سعرك، وليست قابلة للتعديل من أصحاب المتاجر.
+const FIXED_STORE_CATEGORIES = [
+  "لحوم ودواجن",
+  "خضار وفواكه",
+  "ألبان وأجبان",
+  "خبز ومخبوزات",
+  "مشروبات وعصائر",
+  "مواد غذائية",
+  "منظفات",
+  "مواد مجمدة",
+  "معلبات ومخللات",
+  "حلويات وتسالي",
+  "عناية شخصية",
+  "ورقيات ومستلزمات منزلية",
+  "مستلزمات أطفال",
+  "أسماك ومأكولات بحرية"
+];
+
+// مطابقة أسماء الأقسام القديمة الشائعة مع الأقسام الموحدة للعرض فقط، دون تغيير بيانات قاعدة البيانات.
+function canonicalCategoryName(oldName) {
+  const n = String(oldName || "").trim().toLowerCase();
+  if (!n) return null;
+  if (n.includes("لحم") || n.includes("دجاج") || n.includes("دواجن")) return "لحوم ودواجن";
+  if (n.includes("خضار") || n.includes("فاكه")) return "خضار وفواكه";
+  if (n.includes("لبن") || n.includes("حليب") || n.includes("جبن") || n.includes("ألبان")) return "ألبان وأجبان";
+  if (n.includes("خبز") || n.includes("مخبوز") || n.includes("معجن")) return "خبز ومخبوزات";
+  if (n.includes("مشروب") || n.includes("عصير") || n.includes("مياه")) return "مشروبات وعصائر";
+  if (n.includes("منظف") || n.includes("تنظيف")) return "منظفات";
+  if (n.includes("مجمد") || n.includes("مجمّد") || n.includes("فريزر")) return "مواد مجمدة";
+  if (n.includes("معلب") || n.includes("مخلل")) return "معلبات ومخللات";
+  if (n.includes("حلوي") || n.includes("شيبس") || n.includes("تسالي") || n.includes("سناك")) return "حلويات وتسالي";
+  if (n.includes("عناي") || n.includes("شامبو") || n.includes("صابون") || n.includes("تجميل")) return "عناية شخصية";
+  if (n.includes("ورقي") || n.includes("محارم") || n.includes("مناديل") || n.includes("ورق")) return "ورقيات ومستلزمات منزلية";
+  if (n.includes("طفل") || n.includes("أطفال") || n.includes("حفاض")) return "مستلزمات أطفال";
+  if (n.includes("سمك") || n.includes("أسماك") || n.includes("بحري")) return "أسماك ومأكولات بحرية";
+  if (n.includes("غذائ") || n.includes("بقال") || n.includes("سوبرماركت") || n.includes("مواد غذائية")) return "مواد غذائية";
+  return FIXED_STORE_CATEGORIES.includes(oldName) ? oldName : null;
+}
 let ownerCategories = [];
 let productImageFile = null;
 let addingExistingProduct = null;
@@ -475,7 +509,16 @@ async function openPublicStore(storeId) {
       .order("created_at",{ascending:true});
 
     if (categoryError) throw categoryError;
-    publicStoreCategories = categories || [];
+    publicStoreCategories = (categories || []).filter(category =>
+      FIXED_STORE_CATEGORIES.includes(category.name)
+    ).sort((a,b) => FIXED_STORE_CATEGORIES.indexOf(a.name)-FIXED_STORE_CATEGORIES.indexOf(b.name));
+    const canonicalIds = new Map(publicStoreCategories.map(category => [category.name,category.id]));
+    const legacyIdToCanonicalId = new Map();
+    (categories || []).forEach(category => {
+      const canonicalName = canonicalCategoryName(category.name);
+      const canonicalId = canonicalName ? canonicalIds.get(canonicalName) : null;
+      if (canonicalId) legacyIdToCanonicalId.set(category.id,canonicalId);
+    });
 
     const {data:offers,error:offersError} = await supabaseClient
       .from("price_offers")
@@ -489,7 +532,10 @@ async function openPublicStore(storeId) {
       .order("updated_at",{ascending:false});
 
     if (offersError) throw offersError;
-    publicStoreProducts = (offers || []).filter(offer => offer.products);
+    publicStoreProducts = (offers || []).filter(offer => offer.products).map(offer => ({
+      ...offer,
+      category_id: legacyIdToCanonicalId.get(offer.category_id) || offer.category_id
+    }));
 
     renderPublicStoreCategories();
     renderPublicStoreProducts();
@@ -801,7 +847,7 @@ $("registerButton").onclick = async () => {
       currentUser = data.user;
       await ensureStore();
       showDashboard();
-      ownerMessage("تم إنشاء الحساب والمتجر بنجاح. يمكنك الآن إضافة الأقسام والمنتجات.");
+      ownerMessage("تم إنشاء الحساب والمتجر بنجاح. الأقسام الموحدة جاهزة، ويمكنك الآن إضافة المنتجات.");
     } else {
       ownerMessage("تم إنشاء الحساب. افحص بريدك الإلكتروني لتأكيد الحساب، وبعدها ارجع وسجّل الدخول.");
     }
@@ -925,22 +971,47 @@ async function checkLogin() {
   }
 }
 
-// تحميل أقسام صاحب المتجر
+// تجهيز الأقسام الثابتة لكل متجر باستخدام جدول الأقسام الحالي، دون حذف الأقسام القديمة أو تغيير بيانات المنتجات.
 async function loadOwnerCategories() {
   if (!currentStore) return;
 
-  const {data,error} = await supabaseClient
+  const {data:existing,error:loadError} = await supabaseClient
     .from("store_categories")
     .select("id,name,created_at")
-    .eq("store_id",currentStore.id)
-    .order("created_at",{ascending:true});
-
-  if (error) {
-    ownerMessage("تعذر تحميل الأقسام: "+error.message);
+    .eq("store_id",currentStore.id);
+  if (loadError) {
+    ownerMessage("تعذر تحميل الأقسام: "+loadError.message);
     return;
   }
 
-  ownerCategories = data || [];
+  const byName = new Map((existing || []).map(category => [category.name,category]));
+  const missing = FIXED_STORE_CATEGORIES
+    .filter(name => !byName.has(name))
+    .map(name => ({store_id:currentStore.id,name}));
+
+  if (missing.length) {
+    const {error:insertError} = await supabaseClient
+      .from("store_categories")
+      .insert(missing);
+    if (insertError) {
+      ownerMessage("تعذر تجهيز الأقسام الموحدة: "+insertError.message);
+      return;
+    }
+  }
+
+  const {data:allCategories,error:refreshError} = await supabaseClient
+    .from("store_categories")
+    .select("id,name,created_at")
+    .eq("store_id",currentStore.id);
+  if (refreshError) {
+    ownerMessage("تعذر تحديث الأقسام: "+refreshError.message);
+    return;
+  }
+
+  const finalByName = new Map((allCategories || []).map(category => [category.name,category]));
+  ownerCategories = FIXED_STORE_CATEGORIES
+    .map(name => finalByName.get(name))
+    .filter(Boolean);
   renderOwnerCategories();
   fillProductCategorySelect();
 }
@@ -949,11 +1020,10 @@ function fillProductCategorySelect() {
   const select = $("newProductCategory");
   const previous = select.value;
   select.innerHTML = "";
-
-  const noCategory = document.createElement("option");
-  noCategory.value = "";
-  noCategory.textContent = "بدون قسم";
-  select.appendChild(noCategory);
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "اختر القسم المناسب";
+  select.appendChild(placeholder);
 
   ownerCategories.forEach(category => {
     const option = document.createElement("option");
@@ -961,109 +1031,19 @@ function fillProductCategorySelect() {
     option.textContent = category.name;
     select.appendChild(option);
   });
-
-  if (ownerCategories.some(c => c.id===previous)) select.value = previous;
+  if (ownerCategories.some(category => category.id===previous)) select.value = previous;
 }
 
 function renderOwnerCategories() {
   const container = $("ownerCategoriesList");
   container.innerHTML = "";
-
-  if (!ownerCategories.length) {
-    container.textContent = "لم تضف أقساماً بعد. أضف أول قسم من الحقل أعلاه.";
-    return;
-  }
-
   ownerCategories.forEach(category => {
-    const row = document.createElement("div");
-    row.className = "category-management";
-
-    const input = document.createElement("input");
-    input.value = category.name;
-    input.setAttribute("aria-label","اسم القسم");
-
-    const actions = document.createElement("div");
-    actions.className = "category-actions";
-
-    const save = document.createElement("button");
-    save.textContent = "حفظ الاسم";
-    save.onclick = async () => {
-      const name = input.value.trim();
-      if (!name) {
-        ownerMessage("اكتب اسم القسم أولاً.");
-        return;
-      }
-      save.disabled = true;
-      try {
-        const {error} = await supabaseClient
-          .from("store_categories")
-          .update({name})
-          .eq("id",category.id)
-          .eq("store_id",currentStore.id);
-        if (error) throw error;
-        ownerMessage("تم تعديل اسم القسم.");
-        await loadOwnerCategories();
-      } catch(error) {
-        ownerMessage("تعذر تعديل القسم: "+error.message);
-      } finally {
-        save.disabled = false;
-      }
-    };
-
-    const remove = document.createElement("button");
-    remove.className = "delete-category";
-    remove.textContent = "حذف القسم";
-    remove.onclick = async () => {
-      if (!confirm("هل تريد حذف هذا القسم؟ المنتجات ستبقى في المتجر بدون قسم.")) return;
-      remove.disabled = true;
-      try {
-        const {error} = await supabaseClient
-          .from("store_categories")
-          .delete()
-          .eq("id",category.id)
-          .eq("store_id",currentStore.id);
-        if (error) throw error;
-        ownerMessage("تم حذف القسم. المنتجات المرتبطة به بقيت بدون قسم.");
-        await loadOwnerCategories();
-      } catch(error) {
-        ownerMessage("تعذر حذف القسم: "+error.message);
-      } finally {
-        remove.disabled = false;
-      }
-    };
-
-    actions.append(save,remove);
-    row.append(input,actions);
-    container.appendChild(row);
+    const item = document.createElement("div");
+    item.className = "fixed-category-item";
+    item.textContent = category.name;
+    container.appendChild(item);
   });
 }
-
-$("addCategoryButton").onclick = async () => {
-  const name = $("newCategoryName").value.trim();
-  if (!name) {
-    ownerMessage("اكتب اسم القسم أولاً.");
-    return;
-  }
-  if (!currentStore) {
-    ownerMessage("سجّل الدخول أولاً.");
-    return;
-  }
-
-  $("addCategoryButton").disabled = true;
-  try {
-    const {error} = await supabaseClient
-      .from("store_categories")
-      .insert({store_id:currentStore.id,name});
-    if (error) throw error;
-    $("newCategoryName").value = "";
-    ownerMessage("تمت إضافة القسم بنجاح.");
-    await loadOwnerCategories();
-  } catch(error) {
-    ownerMessage("تعذرت إضافة القسم: "+error.message);
-  } finally {
-    $("addCategoryButton").disabled = false;
-  }
-};
 
 // رفع صورة المتجر
 $("storeImageInput").addEventListener("change",() => {
@@ -1293,8 +1273,8 @@ $("saveProductButton").onclick = async () => {
     ownerMessage("سجّل الدخول أولاً.");
     return;
   }
-  if (!barcode||!productName||!Number.isFinite(price)||price<=0) {
-    ownerMessage("تأكد من مسح الباركود وإدخال اسم المنتج وسعر صحيح.");
+  if (!barcode||!productName||!categoryId||!Number.isFinite(price)||price<=0) {
+    ownerMessage("تأكد من مسح الباركود وإدخال اسم المنتج والسعر واختيار القسم المناسب.");
     return;
   }
 
