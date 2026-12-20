@@ -69,7 +69,6 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
 .store-hero{text-align:center;padding:8px 0 18px}
 .store-avatar{width:112px;height:112px;border-radius:25px;object-fit:cover;background:#e5f5ef;border:3px solid #e5f5ef;display:block;margin:0 auto 12px}
 .store-avatar-fallback{width:112px;height:112px;border-radius:25px;background:linear-gradient(135deg,#dff5eb,#bce9d7);display:flex;align-items:center;justify-content:center;font-size:55px;margin:0 auto 12px}
-#publicStoreAvatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
 .store-title{font-size:23px;font-weight:bold;margin:8px 0}
 .category-chips{display:flex;gap:8px;overflow-x:auto;padding:5px 0 12px}
 .category-chip{white-space:nowrap;border:1px solid #cfe4dc;background:#f2f8f5;color:#087e67;padding:9px 14px;border-radius:22px}
@@ -79,7 +78,12 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
 .category-actions{display:flex;gap:7px}
 .category-actions button{flex:1;border:0;border-radius:9px;padding:10px;background:#e8f4f0;color:#087e67}
 .category-actions .delete-category{background:#fff0ef;color:#b42318}
-.image-preview{width:100px;height:100px;object-fit:cover;border-radius:15px;margin-top:8px;background:#e8f4f0}
+.image-preview{width:100px;height:100px;object-fit:cover;border-radius:15px;margin-top:8px;background:#fff;border:1px solid #e0eee9}
+.product-image-actions{display:flex;gap:8px;margin:8px 0}
+.product-image-actions button{flex:1;border:0;border-radius:10px;padding:12px;background:#e8f4f0;color:#087e67;font-size:14px}
+.product-image-preview{width:132px;height:132px;object-fit:contain;background:#fff;border:1px solid #e0eee9;border-radius:14px;padding:7px;margin:10px auto;display:block}
+.product-result-image{width:110px;height:110px;object-fit:contain;background:#fff;border:1px solid #e0eee9;border-radius:14px;padding:7px;display:block;margin:0 auto 12px}
+.product-store-image{width:92px;height:92px;object-fit:contain;background:#fff;border:1px solid #e0eee9;border-radius:12px;padding:6px;flex-shrink:0}
 .file-input{padding:10px;font-size:14px}
 #scannerOverlay{position:fixed;inset:0;z-index:9999;background:#102c25;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
 #reader{width:100%;max-width:430px;background:white;border-radius:15px;overflow:hidden}
@@ -214,6 +218,18 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
           <button class="camera-button" id="newBarcodeCamera" title="مسح الباركود">▦</button>
         </div>
         <div id="addProductInfo" class="message hidden"></div>
+        <div class="item-card">
+          <h3>🖼️ صورة المنتج (اختيارية)</h3>
+          <p class="small-note">إذا للمنتج صورة محفوظة ستظهر هنا. تقدر تعتمدها أو تستبدلها بصورة جديدة.</p>
+          <div class="product-image-actions">
+            <button type="button" id="productCameraButton">📷 تصوير المنتج</button>
+            <button type="button" id="productChooseButton">اختيار صورة</button>
+          </div>
+          <input id="productCameraInput" type="file" accept="image/*" capture="environment" class="hidden">
+          <input id="productFileInput" type="file" accept="image/*" class="hidden">
+          <img id="productImagePreview" class="product-image-preview hidden" alt="معاينة صورة المنتج">
+          <div id="productImageStatus" class="small-note">يمكنك تخطي الصورة وإضافتها لاحقاً.</div>
+        </div>
         <input id="newProductName" placeholder="اسم المنتج">
         <input id="newBrand" placeholder="الماركة">
         <input id="newSize" placeholder="الحجم أو الوزن، مثال 2 لتر">
@@ -270,6 +286,8 @@ let publicStoreProducts = [];
 let publicStoreCategories = [];
 let selectedPublicCategory = "all";
 let ownerCategories = [];
+let productImageFile = null;
+let addingExistingProduct = null;
 
 const supabaseClient = window.supabase
   ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)
@@ -413,10 +431,8 @@ async function openPublicStore(storeId) {
   $("publicStoreProducts").textContent = "جاري تحميل المنتجات...";
   $("publicStoreCategories").innerHTML = "";
   $("storeProductsSearch").value = "";
-  const publicAvatar = $("publicStoreAvatar");
-  publicAvatar.className = "store-avatar-fallback";
-  publicAvatar.replaceChildren();
-  publicAvatar.textContent = "🛒";
+  $("publicStoreAvatar").className = "store-avatar-fallback";
+  $("publicStoreAvatar").textContent = "🛒";
   publicStoreProducts = [];
   publicStoreCategories = [];
   selectedPublicCategory = "all";
@@ -439,15 +455,17 @@ async function openPublicStore(storeId) {
 
     if (store.image_url) {
       const img = document.createElement("img");
+      img.className = "store-avatar";
       img.alt = "صورة " + (store.name || "المتجر");
       img.src = store.image_url;
       img.onerror = () => {
-        const avatar = $("publicStoreAvatar");
-        avatar.className = "store-avatar-fallback";
-        avatar.replaceChildren();
-        avatar.textContent = "🛒";
+        const fallback = document.createElement("div");
+        fallback.className = "store-avatar-fallback";
+        fallback.textContent = "🛒";
+        img.replaceWith(fallback);
       };
-      $("publicStoreAvatar").replaceChildren(img);
+      $("publicStoreAvatar").replaceWith(img);
+      img.id = "publicStoreAvatar";
     }
 
     const {data:categories,error:categoryError} = await supabaseClient
@@ -465,7 +483,7 @@ async function openPublicStore(storeId) {
         price,
         updated_at,
         category_id,
-        products (name,barcode,brand,size,container)
+        products (name,barcode,brand,size,container,image_url)
       `)
       .eq("store_id",storeId)
       .order("updated_at",{ascending:false});
@@ -555,6 +573,15 @@ function renderPublicStoreProducts() {
     name.className = "store-product-name";
     name.textContent = product.name || "منتج";
 
+    if (product.image_url) {
+      const image = document.createElement("img");
+      image.className = "product-store-image";
+      image.src = product.image_url;
+      image.alt = product.name || "صورة المنتج";
+      image.loading = "lazy";
+      card.appendChild(image);
+    }
+
     const details = document.createElement("div");
     details.className = "store-product-details";
     const detailParts = [];
@@ -619,6 +646,13 @@ async function comparePrices() {
       (product.brand?" — الماركة: "+product.brand:"")+
       (product.size?" — الحجم: "+product.size:"")+
       " — الباركود: "+barcode;
+    if (product.image_url) {
+      const productImage = document.createElement("img");
+      productImage.className = "product-result-image";
+      productImage.src = product.image_url;
+      productImage.alt = product.name || "صورة المنتج";
+      $("offersList").appendChild(productImage);
+    }
 
     const {data:offers,error:offersError} = await supabaseClient
       .from("price_offers")
@@ -1136,10 +1170,65 @@ $("storeLocationButton").onclick = async () => {
 };
 
 // البحث عن منتج عند إضافته
+function showProductImage(url) {
+  const preview = $("productImagePreview");
+  if (url) {
+    preview.src = url;
+    preview.classList.remove("hidden");
+  } else {
+    preview.removeAttribute("src");
+    preview.classList.add("hidden");
+  }
+}
+
+function clearProductImageSelection() {
+  productImageFile = null;
+  $("productCameraInput").value = "";
+  $("productFileInput").value = "";
+}
+
+function handleProductImageSelection(file) {
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    ownerMessage("اختر ملف صورة صالحاً.");
+    return;
+  }
+  if (file.size > 8*1024*1024) {
+    ownerMessage("حجم الصورة يجب ألا يتجاوز 8 ميغابايت.");
+    return;
+  }
+  productImageFile = file;
+  showProductImage(URL.createObjectURL(file));
+  $("productImageStatus").textContent = "تم اختيار صورة جديدة. سيتم حفظها مع المنتج عند الضغط على حفظ المنتج والسعر.";
+}
+
+$("productCameraButton").onclick = () => $("productCameraInput").click();
+$("productChooseButton").onclick = () => $("productFileInput").click();
+$("productCameraInput").onchange = event => handleProductImageSelection(event.target.files[0]);
+$("productFileInput").onchange = event => handleProductImageSelection(event.target.files[0]);
+
+async function uploadProductImage(file,barcode) {
+  if (!file || !currentUser) return null;
+  const extension = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g,"") || "jpg";
+  const path = currentUser.id + "/products/" + barcode + "-" + Date.now() + "." + extension;
+  const {error:uploadError} = await supabaseClient.storage
+    .from("store-images")
+    .upload(path,file,{upsert:false,contentType:file.type});
+  if (uploadError) throw uploadError;
+  const {data:publicData} = supabaseClient.storage
+    .from("store-images")
+    .getPublicUrl(path);
+  return publicData.publicUrl;
+}
+
 async function lookupProductForAdding(barcode) {
   $("addProductInfo").classList.add("hidden");
   $("addProductInfo").textContent = "";
   if (!barcode) return;
+  clearProductImageSelection();
+  addingExistingProduct = null;
+  showProductImage(null);
+  $("productImageStatus").textContent = "يمكنك إضافة صورة اختيارية أو تخطيها.";
 
   try {
     const {data,error} = await supabaseClient
@@ -1148,10 +1237,15 @@ async function lookupProductForAdding(barcode) {
 
     if (data && data.length) {
       const product = data[0];
+      addingExistingProduct = product;
       $("newProductName").value = product.name||"";
       $("newBrand").value = product.brand||"";
       $("newSize").value = product.size||"";
       $("newContainer").value = product.container||"";
+      if (product.image_url) {
+        showProductImage(product.image_url);
+        $("productImageStatus").textContent = "✓ للمنتج صورة محفوظة. ستبقى كما هي ما لم تختر صورة جديدة.";
+      }
       $("addProductInfo").textContent =
         "✓ المنتج موجود في قاعدة البيانات. تم تعبئة بياناته تلقائياً. أدخل السعر وحدد القسم.";
     } else {
@@ -1160,7 +1254,7 @@ async function lookupProductForAdding(barcode) {
       $("newSize").value = "";
       $("newContainer").value = "";
       $("addProductInfo").textContent =
-        "هذا الباركود غير مسجل من قبل. أدخل بيانات المنتج لأول مرة ثم السعر.";
+        "هذا الباركود غير مسجل من قبل. أدخل بيانات المنتج لأول مرة، ويمكنك إضافة صورته اختيارياً.";
     }
     $("addProductInfo").classList.remove("hidden");
   } catch(error) {
@@ -1178,10 +1272,14 @@ function resetAddProductForm() {
   $("newProductCategory").value = "";
   $("addProductInfo").textContent = "";
   $("addProductInfo").classList.add("hidden");
+  clearProductImageSelection();
+  addingExistingProduct = null;
+  showProductImage(null);
+  $("productImageStatus").textContent = "يمكنك تخطي الصورة وإضافتها لاحقاً.";
   $("newBarcode").focus();
 }
 
-// إضافة المنتج والسعر والقسم
+// إضافة المنتج والسعر والصورة الاختيارية
 $("saveProductButton").onclick = async () => {
   const barcode = $("newBarcode").value.trim();
   const productName = $("newProductName").value.trim();
@@ -1211,21 +1309,37 @@ $("saveProductButton").onclick = async () => {
     if (existing && existing.length) {
       product = existing[0];
     } else {
+      let imageUrl = null;
+      if (productImageFile) imageUrl = await uploadProductImage(productImageFile,barcode);
       const {data:newProduct,error:productError} = await supabaseClient
         .from("products")
         .insert({
           barcode,name:productName,
-          brand:brand||null,size:size||null,container:container||null
+          brand:brand||null,size:size||null,container:container||null,
+          image_url:imageUrl
         }).select().single();
       if (productError) throw productError;
       product = newProduct;
     }
 
     await saveOffer(product.id,price,categoryId,true);
-    ownerMessage("تم حفظ المنتج والسعر والقسم بنجاح. يمكنك إضافة المنتج التالي.");
+
+    if (existing && existing.length && productImageFile) {
+      const imageUrl = await uploadProductImage(productImageFile,barcode);
+      const {data:updatedProduct,error:imageUpdateError} = await supabaseClient
+        .from("products")
+        .update({image_url:imageUrl})
+        .eq("id",product.id)
+        .select("*")
+        .single();
+      if (imageUpdateError) throw imageUpdateError;
+      product = updatedProduct;
+    }
+
+    ownerMessage("تم حفظ المنتج والسعر والقسم بنجاح." + (product.image_url?" وتم حفظ صورة المنتج.":""));
     resetAddProductForm();
   } catch(error) {
-    ownerMessage("تعذر حفظ المنتج أو السعر: "+error.message);
+    ownerMessage("تعذر حفظ المنتج أو السعر أو الصورة: "+error.message);
   } finally {
     $("saveProductButton").disabled = false;
     $("saveProductButton").textContent = "حفظ المنتج والسعر";
