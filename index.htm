@@ -48,7 +48,16 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .back-button{border:0;background:#e8f4f0;color:#087e67;padding:12px 18px;border-radius:11px;font-size:15px;margin-top:12px}
 .message{background:#f0f8f5;border-radius:13px;padding:14px;line-height:1.8;overflow-wrap:anywhere;margin:10px 0}
 .hidden{display:none!important}
-footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
+footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px 95px}
+.customer-bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:80;background:#fff;border-top:1px solid #e2eee9;box-shadow:0 -5px 20px #123c3010;display:grid;grid-template-columns:repeat(4,1fr);padding:7px 6px calc(7px + env(safe-area-inset-bottom));max-width:600px;margin:0 auto}
+.customer-bottom-nav button{border:0;background:transparent;color:#71827d;border-radius:12px;padding:7px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px}
+.customer-bottom-nav button .nav-icon{font-size:21px;line-height:1.2}
+.customer-bottom-nav button.active{background:#e8f6f0;color:#087e67;font-weight:bold}
+.category-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.category-directory button{border:1px solid #deeee7;background:#f8fcfa;color:#087e67;border-radius:14px;padding:16px 8px;font-size:14px;font-weight:bold;min-height:76px}
+.customer-account-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.customer-account-actions button{border:0;border-radius:11px;padding:12px;background:#e8f4f0;color:#087e67}
+@media(min-width:601px){.customer-bottom-nav{border-radius:16px 16px 0 0}}
 .offer{border:1px solid #e0eee9;border-radius:14px;padding:14px;margin-top:12px;background:#fbfdfc}
 .offer.cheapest{border:2px solid #0a9678;background:#effaf5}
 .cheapest-label{display:inline-block;background:#0a9678;color:white;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:bold;margin-bottom:10px}
@@ -146,6 +155,40 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
     <input id="storeProductsSearch" placeholder="ابحث داخل منتجات هذا المتجر">
     <div id="publicStoreProducts"></div>
     <button class="back-button" id="storeBackButton">← رجوع لنتائج المقارنة</button>
+  </section>
+
+  <section class="card hidden" id="customerCategoriesSection">
+    <h2>أقسام سعرك</h2>
+    <p class="description">تصفح الأقسام الموحدة الموجودة في المتاجر.</p>
+    <div id="customerCategoryDirectory" class="category-directory"></div>
+  </section>
+
+  <section class="card hidden" id="cartSection">
+    <h2>سلة التسوق</h2>
+    <div class="message">سلة التسوق جاهزة كواجهة، وإضافة المنتجات وإتمام الطلب سنفعّلهما في مرحلة التسوق والطلبات.</div>
+    <div id="customerCartItems"></div>
+  </section>
+
+  <section class="card hidden" id="customerAccountSection">
+    <h2>حسابي</h2>
+    <p class="description">تقدر تستخدم البحث بالباركود بدون حساب. إنشاء حساب الزبون اختياري.</p>
+    <div id="customerAccountStatus" class="message">أهلاً بك في سعرك. يمكنك المتابعة كزائر أو إنشاء حساب.</div>
+    <div class="customer-account-actions" id="customerAccountTabs">
+      <button id="customerLoginTab" type="button">تسجيل الدخول</button>
+      <button id="customerRegisterTab" type="button">إنشاء حساب</button>
+    </div>
+    <div id="customerLoginForm">
+      <input id="customerLoginEmail" type="email" placeholder="البريد الإلكتروني">
+      <input id="customerLoginPassword" type="password" placeholder="كلمة المرور">
+      <button class="main-button" id="customerLoginButton" type="button">دخول</button>
+    </div>
+    <div id="customerRegisterForm" class="hidden">
+      <input id="customerName" placeholder="اسمك">
+      <input id="customerRegisterEmail" type="email" placeholder="البريد الإلكتروني">
+      <input id="customerRegisterPassword" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)">
+      <button class="main-button" id="customerRegisterButton" type="button">إنشاء حساب زبون</button>
+    </div>
+    <button class="secondary-button hidden" id="customerLogoutButton" type="button">تسجيل الخروج</button>
   </section>
 
   <section class="card hidden" id="ownerSection">
@@ -264,6 +307,13 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px}
   </section>
 </main>
 
+<nav class="customer-bottom-nav" id="customerBottomNav" aria-label="التنقل الرئيسي">
+  <button type="button" data-customer-tab="homeSection" class="active"><span class="nav-icon">⌂</span><span>الرئيسية</span></button>
+  <button type="button" data-customer-tab="customerCategoriesSection"><span class="nav-icon">▦</span><span>الأقسام</span></button>
+  <button type="button" data-customer-tab="cartSection"><span class="nav-icon">🛒</span><span>السلة</span></button>
+  <button type="button" data-customer-tab="customerAccountSection"><span class="nav-icon">♙</span><span>حسابي</span></button>
+</nav>
+
 <footer>سعرك © 2026</footer>
 
 <script>
@@ -328,9 +378,14 @@ const supabaseClient = window.supabase
   : null;
 
 function showSection(sectionId) {
-  ["homeSection","resultsSection","storeSection","ownerSection","settingsSection"]
+  ["homeSection","resultsSection","storeSection","customerCategoriesSection","cartSection","customerAccountSection","ownerSection","settingsSection"]
     .forEach(id => $(id).classList.add("hidden"));
   $(sectionId).classList.remove("hidden");
+  const customerTabs = ["homeSection","customerCategoriesSection","cartSection","customerAccountSection"];
+  $("customerBottomNav").classList.toggle("hidden",!customerTabs.includes(sectionId));
+  document.querySelectorAll("[data-customer-tab]").forEach(button =>
+    button.classList.toggle("active",button.dataset.customerTab===sectionId)
+  );
   $("menu").classList.add("hidden");
   $("notificationPanel").classList.add("hidden");
 }
@@ -411,6 +466,33 @@ $("customerLocationButton").onclick = async () => {
   }
 };
 
+// التنقل الرئيسي للزبون
+function renderCustomerCategories() {
+  const container = $("customerCategoryDirectory");
+  if (!container) return;
+  container.innerHTML = "";
+  FIXED_STORE_CATEGORIES.forEach(name => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = name;
+    button.onclick = () => {
+      showSection("homeSection");
+      $("barcodeInput").focus();
+      $("customerLocationStatus").textContent = "القسم المختار: "+name+". ابحث بالباركود لمقارنة الأسعار.";
+    };
+    container.appendChild(button);
+  });
+}
+
+document.querySelectorAll("[data-customer-tab]").forEach(button => {
+  button.addEventListener("click",() => {
+    const target = button.dataset.customerTab;
+    if (target==="customerCategoriesSection") renderCustomerCategories();
+    if (target==="customerAccountSection") refreshCustomerAccount();
+    showSection(target);
+  });
+});
+
 // القوائم والتنقل
 $("menuButton").onclick = () => {
   $("notificationPanel").classList.add("hidden");
@@ -426,6 +508,79 @@ $("backButton").onclick = () => showSection("homeSection");
 $("ownerBackButton").onclick = () => showSection("homeSection");
 $("settingsBackButton").onclick = () => showSection("homeSection");
 $("storeBackButton").onclick = () => showSection("resultsSection");
+
+function setCustomerAccountMode(mode) {
+  const register = mode === "register";
+  $("customerLoginForm").classList.toggle("hidden",register);
+  $("customerRegisterForm").classList.toggle("hidden",!register);
+  $("customerLoginTab").classList.toggle("active",!register);
+  $("customerRegisterTab").classList.toggle("active",register);
+}
+$("customerLoginTab").onclick = () => setCustomerAccountMode("login");
+$("customerRegisterTab").onclick = () => setCustomerAccountMode("register");
+
+async function refreshCustomerAccount() {
+  if (!supabaseClient) return;
+  const {data,error} = await supabaseClient.auth.getSession();
+  if (error) return;
+  const user = data.session?.user;
+  if (user && user.user_metadata?.account_type === "customer") {
+    $("customerAccountStatus").textContent = "أهلاً "+(user.user_metadata.customer_name || user.email)+"، أنت مسجل الدخول.";
+    $("customerAccountTabs").classList.add("hidden");
+    $("customerLoginForm").classList.add("hidden");
+    $("customerRegisterForm").classList.add("hidden");
+    $("customerLogoutButton").classList.remove("hidden");
+  } else {
+    $("customerAccountStatus").textContent = user
+      ? "يوجد حساب آخر مسجل على هذا الجهاز. سجّل الخروج منه قبل إنشاء حساب زبون أو الدخول إليه."
+      : "أهلاً بك في سعرك. يمكنك المتابعة كزائر أو إنشاء حساب.";
+    $("customerAccountTabs").classList.remove("hidden");
+    $("customerLoginForm").classList.remove("hidden");
+    $("customerRegisterForm").classList.add("hidden");
+    $("customerLogoutButton").classList.toggle("hidden",!user);
+  }
+}
+
+$("customerRegisterButton").onclick = async () => {
+  const name = $("customerName").value.trim();
+  const email = $("customerRegisterEmail").value.trim();
+  const password = $("customerRegisterPassword").value;
+  if (!name || !email || !password) { $("customerAccountStatus").textContent = "أكمل الاسم والبريد الإلكتروني وكلمة المرور."; return; }
+  if (password.length < 6) { $("customerAccountStatus").textContent = "كلمة المرور يجب أن تكون 6 أحرف على الأقل."; return; }
+  const button = $("customerRegisterButton"); button.disabled = true; button.textContent = "جاري إنشاء الحساب...";
+  try {
+    const {data,error} = await supabaseClient.auth.signUp({email,password,options:{data:{account_type:"customer",customer_name:name}}});
+    if (error) throw error;
+    $("customerAccountStatus").textContent = data.session
+      ? "تم إنشاء حسابك بنجاح. أهلاً بك في سعرك!"
+      : "تم إنشاء الحساب. افحص بريدك الإلكتروني لتأكيده ثم سجّل الدخول.";
+    await refreshCustomerAccount();
+  } catch(error) { $("customerAccountStatus").textContent = "تعذر إنشاء الحساب: "+error.message; }
+  finally { button.disabled = false; button.textContent = "إنشاء حساب زبون"; }
+};
+
+$("customerLoginButton").onclick = async () => {
+  const email = $("customerLoginEmail").value.trim();
+  const password = $("customerLoginPassword").value;
+  if (!email || !password) { $("customerAccountStatus").textContent = "أدخل البريد الإلكتروني وكلمة المرور."; return; }
+  const button = $("customerLoginButton"); button.disabled = true; button.textContent = "جاري الدخول...";
+  try {
+    const {data,error} = await supabaseClient.auth.signInWithPassword({email,password});
+    if (error) throw error;
+    if (data.user?.user_metadata?.account_type !== "customer") {
+      await supabaseClient.auth.signOut();
+      throw new Error("هذا حساب صاحب متجر. استخدم منطقة صاحب المتجر للدخول.");
+    }
+    await refreshCustomerAccount();
+  } catch(error) { $("customerAccountStatus").textContent = "تعذر تسجيل الدخول: "+error.message; }
+  finally { button.disabled = false; button.textContent = "دخول"; }
+};
+
+$("customerLogoutButton").onclick = async () => {
+  const {error} = await supabaseClient.auth.signOut();
+  $("customerAccountStatus").textContent = error ? "تعذر تسجيل الخروج: "+error.message : "تم تسجيل الخروج. يمكنك المتابعة كزائر.";
+  await refreshCustomerAccount();
+};
 
 $("loginTab").onclick = () => {
   $("loginTab").classList.add("active");
@@ -955,6 +1110,13 @@ async function checkLogin() {
   }
   if (data.session) {
     currentUser = data.session.user;
+    if (currentUser.user_metadata?.account_type === "customer") {
+      currentStore = null;
+      $("authArea").classList.remove("hidden");
+      $("ownerDashboard").classList.add("hidden");
+      ownerMessage("هذا حساب زبون. سجّل الخروج من حساب الزبون أولاً للدخول بحساب صاحب المتجر.");
+      return;
+    }
     try {
       await ensureStore();
       await showDashboard();
