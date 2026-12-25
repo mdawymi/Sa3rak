@@ -917,7 +917,7 @@ function renderHomeProducts(offers) {
     const openProduct = () => {
       if (!product.barcode) { alert("لا يوجد باركود مسجل لهذا المنتج حالياً."); return; }
       $("barcodeInput").value = product.barcode;
-      comparePrices();
+      comparePrices(product.id);
     };
     card.addEventListener("click",openProduct);
     card.addEventListener("keydown",event => { if (event.key==="Enter" || event.key===" ") { event.preventDefault(); openProduct(); } });
@@ -954,9 +954,9 @@ async function loadHomeProducts() {
 $("refreshHomeProducts").onclick = loadHomeProducts;
 
 // مقارنة الأسعار بالباركود
-async function comparePrices() {
+async function comparePrices(selectedProductId = null) {
   const barcode = $("barcodeInput").value.trim();
-  if (!barcode) {
+  if (!selectedProductId && !barcode) {
     alert("أدخل رقم الباركود أولاً");
     return;
   }
@@ -972,8 +972,11 @@ async function comparePrices() {
   showSection("resultsSection");
 
   try {
-    const {data:products,error:productError} = await supabaseClient
-      .from("products").select("*").eq("barcode",barcode).limit(1);
+    let productQuery = supabaseClient.from("products").select("*");
+    productQuery = selectedProductId
+      ? productQuery.eq("id",selectedProductId)
+      : productQuery.eq("barcode",barcode);
+    const {data:products,error:productError} = await productQuery.limit(1);
     if (productError) throw productError;
 
     if (!products || !products.length) {
@@ -986,7 +989,7 @@ async function comparePrices() {
       "المنتج: "+(product.name||"منتج")+
       (product.brand?" — الماركة: "+product.brand:"")+
       (product.size?" — الحجم: "+product.size:"")+
-      " — الباركود: "+barcode;
+      (product.barcode?" — الباركود: "+product.barcode:"");
     if (product.image_url) {
       const productImage = document.createElement("img");
       productImage.className = "product-result-image";
