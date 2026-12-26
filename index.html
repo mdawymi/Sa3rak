@@ -100,6 +100,10 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px 95px}
 .home-product-meta{font-size:12px;color:#71827d;line-height:1.6;margin-top:4px}
 .home-product-price{font-size:19px;font-weight:bold;color:#087e67;margin-top:7px}
 .home-products-message{background:#f5faf7;border-radius:12px;padding:13px;color:#71827d;font-size:13px;line-height:1.7;margin-top:10px}
+.cart-add-button{width:100%;border:0;border-radius:10px;padding:10px;background:#e8f4f0;color:#087e67;font-weight:bold;margin-top:9px}
+.cart-row{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid #e0eee9;border-radius:12px;padding:11px;margin:9px 0}
+.cart-row-info{min-width:0;flex:1}.cart-row-name{font-weight:bold}.cart-row-meta{font-size:12px;color:#71827d;margin-top:4px}.cart-qty{display:flex;align-items:center;gap:7px}.cart-qty button{border:0;border-radius:8px;background:#e8f4f0;color:#087e67;width:30px;height:30px;font-size:18px}
+.cart-result{border:1px solid #dcebe4;border-radius:13px;padding:13px;margin:10px 0}.cart-result.best{border:2px solid #0a9678;background:#effaf5}.cart-missing{color:#a65a16;font-size:13px;line-height:1.7;margin-top:8px}
 
 .product-store-image{width:92px;height:92px;object-fit:contain;background:#fff;border:1px solid #e0eee9;border-radius:12px;padding:6px;flex-shrink:0}
 .file-input{padding:10px;font-size:14px}
@@ -184,8 +188,10 @@ footer{text-align:center;color:#94a59f;font-size:13px;padding:25px 10px 95px}
 
   <section class="card hidden" id="cartSection">
     <h2>سلة التسوق</h2>
-    <div class="message">سلة التسوق جاهزة كواجهة، وإضافة المنتجات وإتمام الطلب سنفعّلهما في مرحلة التسوق والطلبات.</div>
+    <p class="description">اجمع المنتجات التي تريدها، ثم قارن مجموع سلتك في متجر واحد. لن نقسم مشترياتك بين المتاجر.</p>
     <div id="customerCartItems"></div>
+    <button class="main-button" id="compareCartButton" type="button">قارن سلة المشتريات</button>
+    <div id="cartComparisonResults"></div>
   </section>
 
   <section class="card hidden" id="customerAccountSection">
@@ -349,6 +355,8 @@ let customerLocation = null;
 let publicStoreProducts = [];
 let publicStoreCategories = [];
 let selectedPublicCategory = "all";
+let customerCart = [];
+try { customerCart = JSON.parse(localStorage.getItem("sarak_customer_cart") || "[]"); if (!Array.isArray(customerCart)) customerCart = []; } catch(e) { customerCart = []; }
 
 // أقسام موحّدة يديرها تطبيق سعرك، وليست قابلة للتعديل من أصحاب المتاجر.
 const FIXED_STORE_CATEGORIES = [
@@ -838,6 +846,10 @@ function renderPublicStoreProducts() {
       : "";
 
     card.append(name,details,categoryText,price,updated);
+    const addButton = document.createElement("button");
+    addButton.type = "button"; addButton.className = "cart-add-button"; addButton.textContent = "＋ أضف إلى السلة";
+    addButton.onclick = () => addProductToCart(product);
+    card.appendChild(addButton);
     container.appendChild(card);
   });
 }
@@ -918,6 +930,10 @@ function renderHomeProducts(offers) {
     price.className = "home-product-price";
     price.textContent = Number(item.price).toLocaleString("ar") + " ₪";
     card.append(name,meta,price);
+    const addButton = document.createElement("button");
+    addButton.type = "button"; addButton.className = "cart-add-button"; addButton.textContent = "＋ أضف إلى السلة";
+    addButton.onclick = event => { event.stopPropagation(); addProductToCart(product); };
+    card.appendChild(addButton);
     if (item.distance!==null) {
       const distance = document.createElement("div");
       distance.className = "home-product-meta";
@@ -974,6 +990,109 @@ async function loadHomeProducts() {
 }
 
 $("refreshHomeProducts").onclick = loadHomeProducts;
+
+// سلة الزبون ومقارنة مجموعها في متجر واحد
+function saveCustomerCart() {
+  localStorage.setItem("sarak_customer_cart",JSON.stringify(customerCart));
+  renderCustomerCart();
+}
+function addProductToCart(product) {
+  if (!product || !product.id) return;
+  const existing = customerCart.find(item => item.id===product.id);
+  if (existing) existing.quantity = Math.min(99,(Number(existing.quantity)||1)+1);
+  else customerCart.push({id:product.id,name:product.name||"منتج",brand:product.brand||"",size:product.size||"",barcode:product.barcode||"",quantity:1});
+  saveCustomerCart();
+  alert("تمت إضافة المنتج إلى سلتك.");
+}
+function renderCustomerCart() {
+  const container = $("customerCartItems");
+  if (!container) return;
+  container.innerHTML = "";
+  $("cartComparisonResults").innerHTML = "";
+  if (!customerCart.length) {
+    container.textContent = "سلتك فارغة حالياً. أضف المنتجات من الصفحة الرئيسية أو صفحات المتاجر.";
+    $("compareCartButton").disabled = true;
+    return;
+  }
+  $("compareCartButton").disabled = false;
+  customerCart.forEach(item => {
+    const row = document.createElement("div"); row.className = "cart-row";
+    const info = document.createElement("div"); info.className = "cart-row-info";
+    const name = document.createElement("div"); name.className = "cart-row-name"; name.textContent = item.name;
+    const meta = document.createElement("div"); meta.className = "cart-row-meta"; meta.textContent = [item.brand,item.size].filter(Boolean).join(" · ");
+    info.append(name,meta);
+    const controls = document.createElement("div"); controls.className = "cart-qty";
+    const minus = document.createElement("button"); minus.type="button"; minus.textContent="−"; minus.setAttribute("aria-label","تقليل الكمية");
+    minus.onclick = () => { item.quantity--; if (item.quantity<=0) customerCart=customerCart.filter(x=>x.id!==item.id); saveCustomerCart(); };
+    const count = document.createElement("span"); count.textContent=String(item.quantity);
+    const plus = document.createElement("button"); plus.type="button"; plus.textContent="+"; plus.setAttribute("aria-label","زيادة الكمية");
+    plus.onclick = () => { item.quantity=Math.min(99,item.quantity+1); saveCustomerCart(); };
+    controls.append(minus,count,plus); row.append(info,controls); container.appendChild(row);
+  });
+  const clear = document.createElement("button"); clear.type="button"; clear.className="secondary-button"; clear.textContent="إفراغ السلة";
+  clear.onclick = () => { if(confirm("هل تريد حذف جميع منتجات السلة؟")) { customerCart=[]; saveCustomerCart(); } };
+  container.appendChild(clear);
+}
+async function compareCustomerCart() {
+  if (!customerCart.length || !supabaseClient) return;
+  const button=$("compareCartButton"), output=$("cartComparisonResults");
+  button.disabled=true; button.textContent="جاري مقارنة المتاجر..."; output.innerHTML="";
+  try {
+    const ids=customerCart.map(item=>item.id);
+    const {data:offers,error}=await supabaseClient.from("price_offers")
+      .select("product_id,price,stores(id,name,city,neighborhood,street,latitude,longitude)")
+      .in("product_id",ids);
+    if(error) throw error;
+    const stores=new Map();
+    (offers||[]).forEach(offer=>{
+      const store=Array.isArray(offer.stores)?offer.stores[0]:offer.stores;
+      if(!store || !store.id || !Number.isFinite(Number(offer.price))) return;
+      if(!stores.has(store.id)) stores.set(store.id,{store,prices:new Map()});
+      const entry=stores.get(store.id), old=entry.prices.get(offer.product_id);
+      if(old===undefined || Number(offer.price)<old) entry.prices.set(offer.product_id,Number(offer.price));
+    });
+    const complete=[],partial=[];
+    stores.forEach(entry=>{
+      let total=0; const missing=[];
+      customerCart.forEach(item=>{
+        const price=entry.prices.get(item.id);
+        if(price===undefined) missing.push(item.name);
+        else total+=price*item.quantity;
+      });
+      let distance=null; const st=entry.store;
+      if(customerLocation && st.latitude!=null && st.longitude!=null) distance=calculateDistanceKm(customerLocation.latitude,customerLocation.longitude,Number(st.latitude),Number(st.longitude));
+      const result={...entry,total,missing,distance};
+      (missing.length?partial:complete).push(result);
+    });
+    const sorter=(a,b)=>a.total-b.total || ((a.distance??Infinity)-(b.distance??Infinity));
+    complete.sort(sorter); partial.sort(sorter);
+    if(!complete.length && !partial.length) { output.textContent="لا توجد أسعار مسجلة لمنتجات سلتك في المتاجر حالياً."; return; }
+    const heading=document.createElement("h3"); heading.textContent=complete.length?"المتاجر التي توفر كل منتجاتك":"لا يوجد متجر يوفر كل منتجات السلة حالياً"; output.appendChild(heading);
+    complete.forEach((entry,index)=>{
+      const card=document.createElement("div"); card.className="cart-result"+(index===0?" best":"");
+      if(index===0){const badge=document.createElement("div");badge.className="cheapest-label";badge.textContent="✓ أفضل سعر للسلة كاملة";card.appendChild(badge);}
+      const name=document.createElement("div");name.className="store-product-name";name.textContent=entry.store.name||"متجر";
+      const total=document.createElement("div");total.className="offer-price";total.textContent=entry.total.toLocaleString("ar",{maximumFractionDigits:2})+" ₪";
+      const location=document.createElement("div");location.className="offer-location";location.textContent=[entry.store.city,entry.store.neighborhood,entry.store.street].filter(Boolean).join(" — ")||"موقع المتجر غير مسجل";
+      card.append(name,total,location);
+      if(entry.distance!==null){const dist=document.createElement("div");dist.className="offer-location";dist.textContent="يبعد عنك: "+formatDistance(entry.distance);card.appendChild(dist);}
+      const open=document.createElement("button");open.type="button";open.className="back-button";open.textContent="افتح صفحة المتجر";open.onclick=()=>openPublicStore(entry.store.id);card.appendChild(open);output.appendChild(card);
+    });
+    if(partial.length){const sub=document.createElement("h3");sub.textContent="متاجر لديها منتجات ناقصة";output.appendChild(sub);
+      partial.sort((a,b)=>a.missing.length-b.missing.length || sorter(a,b));
+      partial.forEach(entry=>{const card=document.createElement("div");card.className="cart-result";
+        const name=document.createElement("div");name.className="store-product-name";name.textContent=entry.store.name||"متجر";
+        const total=document.createElement("div");total.className="offer-price";total.textContent="مجموع المتوفر: "+entry.total.toLocaleString("ar",{maximumFractionDigits:2})+" ₪";
+        const missing=document.createElement("div");missing.className="cart-missing";missing.textContent="غير متوفر: "+entry.missing.join("، ");
+        card.append(name,total,missing); if(entry.distance!==null){const d=document.createElement("div");d.className="offer-location";d.textContent="يبعد عنك: "+formatDistance(entry.distance);card.appendChild(d);} output.appendChild(card);
+      });
+    }
+    const note=document.createElement("div");note.className="small-note";note.textContent="المقارنة تحسب سعر كل منتج مضروباً في كميته، داخل متجر واحد فقط. المتاجر ذات المنتجات الناقصة لا تُعرض كفائز للسلة كاملة.";output.appendChild(note);
+  } catch(error){console.error("Cart comparison error:",error);output.textContent="تعذر إتمام المقارنة حالياً: "+(error.message||"خطأ غير معروف");}
+  finally{button.disabled=!customerCart.length;button.textContent="قارن سلة المشتريات";}
+}
+$("compareCartButton").addEventListener("click",compareCustomerCart);
+renderCustomerCart();
 
 // مقارنة الأسعار بالباركود
 async function comparePrices(selectedProductId = null) {
