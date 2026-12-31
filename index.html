@@ -182,6 +182,13 @@ input,select{border-color:#DDE9ED;background:#F8FBFC;border-radius:13px}
 @media(max-width:380px){.home-products-grid{gap:6px}.home-product-card{padding:6px}.home-product-image,.home-product-placeholder{height:88px}.home-product-price{font-size:14px}.home-action-grid{gap:7px}.home-action-grid button>span:last-child{font-size:12px}}
 @media(min-width:601px){header{border-radius:0 0 38px 38px}main{margin-top:-22px}.customer-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(580px,calc(100% - 24px))}}
 
+
+#checkoutPanel textarea{width:100%;border:1px solid #DCECEF;background:#F6FBFC;border-radius:12px;padding:13px;font:inherit;margin:5px 0;resize:vertical}
+.order-action-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.order-action-row button{border:0;border-radius:10px;padding:9px 12px;background:#EAF7F8;color:#087E8B;font-weight:bold}
+.order-status{display:inline-block;border-radius:20px;padding:5px 10px;background:#EAF7F8;color:#087E8B;font-size:12px;margin:6px 0}
+.order-detail{font-size:13px;line-height:1.8;color:#536B75;overflow-wrap:anywhere}
+
 </style>
 </head>
 
@@ -273,6 +280,20 @@ input,select{border-color:#DDE9ED;background:#F8FBFC;border-radius:13px}
     <div id="customerCartItems"></div>
     <button class="main-button" id="compareCartButton" type="button">قارن سلة المشتريات</button>
     <div id="cartComparisonResults"></div>
+    <div id="checkoutPanel" class="item-card hidden">
+      <h3>🛍️ بيانات طلبك</h3>
+      <div class="small-note" id="checkoutStoreSummary"></div>
+      <form id="checkoutForm">
+        <input id="orderCustomerName" autocomplete="name" placeholder="اسمك الكامل" required maxlength="100">
+        <input id="orderCustomerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="رقم الهاتف، مثال 059XXXXXXX" required maxlength="25">
+        <input id="orderCustomerCity" autocomplete="address-level2" placeholder="المدينة أو البلدة" required maxlength="100">
+        <input id="orderCustomerAddress" autocomplete="street-address" placeholder="الحي والشارع بالتفصيل" required maxlength="250">
+        <textarea id="orderCustomerNotes" placeholder="ملاحظات للسائق (اختياري)" maxlength="500" rows="3"></textarea>
+        <div class="small-note" id="orderLocationStatus">الموقع اختياري. إذا فعّلت موقعك من الصفحة الرئيسية سنرفق إحداثياته مع الطلب.</div>
+        <button class="main-button" id="submitCustomerOrder" type="submit">تأكيد إرسال الطلب</button>
+        <button class="back-button" id="cancelCheckout" type="button">رجوع للمقارنة</button>
+      </form>
+    </div>
   </section>
 
   <section class="card hidden" id="customerAccountSection">
@@ -347,6 +368,13 @@ input,select{border-color:#DDE9ED;background:#F8FBFC;border-radius:13px}
         <h3>📂 أقسام سعرك الموحدة</h3>
         <p class="small-note">الأقسام موحّدة وثابتة في جميع المتاجر. اختر القسم المناسب عند إضافة كل منتج.</p>
         <div id="ownerCategoriesList" class="fixed-category-list"></div>
+      </div>
+
+      <div class="item-card" id="ownerOrdersPanel">
+        <h3>📦 طلبات الزبائن</h3>
+        <p class="small-note">الطلبات الجديدة تحتاج موافقتك قبل اعتبارها مقبولة.</p>
+        <button class="secondary-button" type="button" id="refreshOwnerOrders">تحديث الطلبات</button>
+        <div id="ownerOrdersList" class="small-note">جاري تحميل الطلبات...</div>
       </div>
 
       <div class="owner-tabs">
@@ -436,6 +464,7 @@ let customerLocation = null;
 let publicStoreProducts = [];
 let publicStoreCategories = [];
 let selectedPublicCategory = "all";
+let pendingCheckoutStore = null;
 let customerCart = [];
 try { customerCart = JSON.parse(localStorage.getItem("sarak_customer_cart") || "[]"); if (!Array.isArray(customerCart)) customerCart = []; } catch(e) { customerCart = []; }
 
@@ -1121,7 +1150,7 @@ async function compareCustomerCart() {
   try {
     const ids=customerCart.map(item=>item.id);
     const {data:offers,error}=await supabaseClient.from("price_offers")
-      .select("product_id,price,stores(id,name,city,neighborhood,street,latitude,longitude)")
+      .select("product_id,price,stores(id,name,phone,city,neighborhood,street,latitude,longitude)")
       .in("product_id",ids);
     if(error) throw error;
     const stores=new Map();
@@ -1157,6 +1186,7 @@ async function compareCustomerCart() {
       const location=document.createElement("div");location.className="offer-location";location.textContent=[entry.store.city,entry.store.neighborhood,entry.store.street].filter(Boolean).join(" — ")||"موقع المتجر غير مسجل";
       card.append(name,total,location);
       if(entry.distance!==null){const dist=document.createElement("div");dist.className="offer-location";dist.textContent="يبعد عنك: "+formatDistance(entry.distance);card.appendChild(dist);}
+      const order=document.createElement("button");order.type="button";order.className="main-button";order.textContent="اطلب من هذا المتجر";order.onclick=()=>openCheckout(entry);card.appendChild(order);
       const open=document.createElement("button");open.type="button";open.className="back-button";open.textContent="افتح صفحة المتجر";open.onclick=()=>openPublicStore(entry.store.id);card.appendChild(open);output.appendChild(card);
     });
     if(partial.length){const sub=document.createElement("h3");sub.textContent="متاجر لديها منتجات ناقصة";output.appendChild(sub);
@@ -1174,6 +1204,109 @@ async function compareCustomerCart() {
 }
 $("compareCartButton").addEventListener("click",compareCustomerCart);
 renderCustomerCart();
+
+// إنشاء طلب من متجر واحد بعد تأكيد الزبون
+function openCheckout(entry) {
+  pendingCheckoutStore = entry;
+  const st = entry.store;
+  $("checkoutStoreSummary").textContent = "المتجر: "+(st.name||"متجر")+" — إجمالي السلة: "+entry.total.toLocaleString("ar",{maximumFractionDigits:2})+" ₪";
+  $("orderLocationStatus").textContent = customerLocation
+    ? "سيتم إرفاق موقعك الحالي مع الطلب. تأكد أن العنوان المكتوب واضح أيضاً."
+    : "الموقع غير محدد حالياً. اكتب عنوان التوصيل بالتفصيل.";
+  $("checkoutPanel").classList.remove("hidden");
+  $("checkoutPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("cancelCheckout").onclick=()=>{$("checkoutPanel").classList.add("hidden");pendingCheckoutStore=null;};
+
+function normalizePalestinianPhone(value) {
+  let digits=String(value||"").replace(/[^0-9+]/g,"");
+  if(digits.startsWith("00")) digits="+"+digits.slice(2);
+  if(digits.startsWith("0")) digits="+970"+digits.slice(1);
+  if(/^970/.test(digits)) digits="+"+digits;
+  return /^\+970[0-9]{8,10}$/.test(digits)?digits:null;
+}
+
+$("checkoutForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!pendingCheckoutStore || !customerCart.length || !supabaseClient) return;
+  const customer={
+    name:$("orderCustomerName").value.trim(),
+    phone:normalizePalestinianPhone($("orderCustomerPhone").value),
+    city:$("orderCustomerCity").value.trim(),
+    address:$("orderCustomerAddress").value.trim(),
+    notes:$("orderCustomerNotes").value.trim()
+  };
+  if(!customer.name||!customer.phone||!customer.city||!customer.address){alert("تأكد من إدخال الاسم ورقم هاتف فلسطيني صحيح والمدينة والعنوان.");return;}
+  const button=$("submitCustomerOrder");button.disabled=true;button.textContent="جاري إرسال الطلب...";
+  try{
+    const payload={
+      p_store_id:pendingCheckoutStore.store.id,
+      p_customer_name:customer.name,
+      p_customer_phone:customer.phone,
+      p_customer_city:customer.city,
+      p_customer_address:customer.address,
+      p_customer_notes:customer.notes,
+      p_latitude:customerLocation?.latitude??null,
+      p_longitude:customerLocation?.longitude??null,
+      p_items:customerCart.map(item=>({product_id:item.id,quantity:Number(item.quantity)||1}))
+    };
+    const {data,error}=await supabaseClient.rpc("create_customer_order",payload);
+    if(error) throw error;
+    const orderId=typeof data==="string"?data:(data?.order_id||data?.id);
+    if(!orderId) throw new Error("تم استلام رد غير متوقع من قاعدة البيانات.");
+    const st=pendingCheckoutStore.store;
+    const storePhone=normalizePalestinianPhone(st.phone);
+    let message="تم تسجيل طلبك في سعرك بنجاح. رقم الطلب: "+orderId+". المتجر يحتاج إلى قبول الطلب أولاً.";
+    if(storePhone){
+      const lines=customerCart.map(item=>"- "+item.name+" × "+item.quantity).join("\n");
+      const waText="طلب جديد عبر تطبيق سعرك\nرقم الطلب: "+orderId+"\nالزبون: "+customer.name+"\nالهاتف: "+customer.phone+"\nالعنوان: "+customer.city+" - "+customer.address+"\nالمنتجات:\n"+lines+"\nملاحظات: "+(customer.notes||"لا يوجد");
+      window.open("https://wa.me/"+storePhone.replace("+","")+"?text="+encodeURIComponent(waText),"_blank","noopener");
+      message+=" ستفتح واتساب برسالة جاهزة للمتجر؛ اضغط إرسال داخل واتساب لإرسالها.";
+    } else {
+      message+=" لم نتمكن من فتح واتساب لأن رقم المتجر المسجل غير صالح؛ الطلب محفوظ وسيظهر في لوحة المتجر.";
+    }
+    alert(message);
+    customerCart=[];saveCustomerCart();
+    $("checkoutPanel").classList.add("hidden");$("cartComparisonResults").innerHTML="";pendingCheckoutStore=null;
+  }catch(error){console.error("Create order error:",error);alert("تعذر إرسال الطلب: "+(error.message||"خطأ غير معروف")+". تأكد من تطبيق ملف SQL أولاً.");}
+  finally{button.disabled=false;button.textContent="تأكيد إرسال الطلب";}
+});
+
+async function loadOwnerOrders(){
+  const list=$("ownerOrdersList");
+  if(!currentStore||!supabaseClient){list.textContent="سجّل الدخول لعرض الطلبات.";return;}
+  list.textContent="جاري تحميل الطلبات...";
+  try{
+    const {data,error}=await supabaseClient.from("orders")
+      .select("id,customer_name,customer_phone,customer_city,customer_address,customer_notes,total,status,created_at,order_items(product_name,quantity,unit_price,line_total)")
+      .eq("store_id",currentStore.id).order("created_at",{ascending:false}).limit(50);
+    if(error) throw error;
+    list.innerHTML="";
+    if(!data?.length){list.textContent="لا توجد طلبات حتى الآن.";return;}
+    data.forEach(order=>{
+      const card=document.createElement("div");card.className="item-card";
+      const title=document.createElement("strong");title.textContent="طلب #"+String(order.id).slice(0,8);
+      const status=document.createElement("div");status.className="order-status";status.textContent=order.status;
+      const details=document.createElement("div");details.className="order-detail";
+      details.textContent="الزبون: "+order.customer_name+" | الهاتف: "+order.customer_phone+"\nالعنوان: "+order.customer_city+" — "+order.customer_address+"\n"+(order.customer_notes?"ملاحظات: "+order.customer_notes+"\n":"")+"الإجمالي: "+Number(order.total).toFixed(2)+" ₪";
+      const products=document.createElement("div");products.className="order-detail";
+      products.textContent=(order.order_items||[]).map(i=>i.product_name+" × "+i.quantity+" — "+Number(i.line_total).toFixed(2)+" ₪").join("\n");
+      const actions=document.createElement("div");actions.className="order-action-row";
+      const choices=order.status==="جديد"?[ ["قبول الطلب","مقبول"],["رفض الطلب","مرفوض"] ]:order.status==="مقبول"?[["قيد التجهيز","قيد التجهيز"]]:order.status==="قيد التجهيز"?[["خرج للتوصيل","خرج للتوصيل"]]:order.status==="خرج للتوصيل"?[["تم التسليم","تم التسليم"]]:[];
+      choices.forEach(([label,next])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=()=>updateOwnerOrderStatus(order.id,next);actions.appendChild(b);});
+      card.append(title,status,details,products,actions);list.appendChild(card);
+    });
+  }catch(error){console.error("Load owner orders:",error);list.textContent="تعذر تحميل الطلبات. تأكد من تطبيق SQL الخاص بالطلبات.";}
+}
+async function updateOwnerOrderStatus(orderId,status){
+  if(!currentStore||!supabaseClient)return;
+  try{
+    const {error}=await supabaseClient.from("orders").update({status}).eq("id",orderId).eq("store_id",currentStore.id);
+    if(error)throw error;
+    await loadOwnerOrders();
+  }catch(error){alert("تعذر تحديث حالة الطلب: "+error.message);}
+}
+$("refreshOwnerOrders").onclick=loadOwnerOrders;
 
 // مقارنة الأسعار بالباركود
 async function comparePrices(selectedProductId = null) {
@@ -1466,6 +1599,7 @@ async function showDashboard() {
   updateStoreImagePreview();
   await loadOwnerCategories();
   loadNotifications();
+  await loadOwnerOrders();
 }
 
 function updateStoreLocationStatus() {
