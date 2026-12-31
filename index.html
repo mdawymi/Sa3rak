@@ -121,6 +121,67 @@ footer{text-align:center;color:#8A9BA3;font-size:13px;padding:25px 10px 95px}
 .cheapest-label{background:#FF7A1A!important;color:#fff!important}
 .customer-bottom-nav button.active,.category-directory button,.fixed-category-item,.category-chip.active,.owner-tabs button.active{color:#087E8B!important}
 .category-chip.active,.owner-tabs button.active{background:#087E8B!important;color:#fff!important}
+
+
+/* تصميم الواجهة الرئيسية الجديد: تركوازي + برتقالي */
+:root{--teal:#087E8B;--teal-dark:#064F5A;--teal-mid:#0AA6AE;--orange:#FF7A1A;--ink:#173B4D;--soft:#F3FAFC;--line:#D9EAF0}
+body{background:linear-gradient(180deg,#EAF7FA 0,#F7FBFC 38%,#F4F9FB 100%);color:var(--ink)}
+header{min-height:190px;padding:26px 20px 42px;border-radius:0 0 34px 34px;background:linear-gradient(120deg,#087E8B 0%,#075B68 60%,#063F50 100%);overflow:visible;box-shadow:0 12px 30px #075b682b}
+header:before{content:"";position:absolute;left:-45px;top:-62px;width:210px;height:210px;border-radius:50%;background:linear-gradient(135deg,#19B6BB,#087E8B);opacity:.65}
+header:after{content:"🛒 🥬 🥖";position:absolute;left:12px;bottom:12px;font-size:43px;letter-spacing:-12px;filter:drop-shadow(0 5px 5px #002d3544);transform:rotate(-5deg);pointer-events:none}
+.top,.subtitle,#menu,#notificationPanel{position:relative;z-index:2}
+.logo{font-size:37px;letter-spacing:-1px;text-shadow:0 3px 10px #003b4533}
+.logo:after{content:" 🛒";font-size:27px;color:#FFB044}
+.subtitle{font-size:15px;color:#DDF8F7;font-weight:600;margin-top:10px}
+main{max-width:600px;margin:-20px auto 0;padding:0 13px 105px;position:relative;z-index:3}
+.card{border:1px solid #E2EEF1;border-radius:25px;padding:17px 15px;background:#fff;box-shadow:0 8px 25px #174b5a12;margin-bottom:15px}
+.home-main-card{padding:15px 13px 18px;border:0;background:transparent;box-shadow:none;overflow:visible}
+.home-welcome{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 7px 13px}
+.home-welcome-copy{min-width:0;flex:1}
+.welcome-eyebrow{display:inline-block;background:#DDF5F4;color:#087E8B;border-radius:30px;padding:6px 11px;font-size:11px;font-weight:800;margin-bottom:8px}
+.home-welcome h2{font-size:21px;margin:0 0 5px;color:#103E4D}
+.home-welcome .description{font-size:13px;margin:0;line-height:1.6}
+.welcome-basket{width:86px;height:78px;flex-shrink:0;border-radius:24px;background:linear-gradient(145deg,#DDF7F4,#BCEAE7);display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:40px;box-shadow:inset 0 0 0 1px #fff}
+.welcome-basket span{font-size:17px;margin-top:-10px}
+.search-panel{background:#fff;border:1px solid #DCECF0;border-radius:22px;padding:10px;box-shadow:0 6px 20px #0a586012}
+.search-row{gap:8px;align-items:center}
+.search-row input{height:53px;border:0;background:#F1F6F8;border-radius:17px;padding:12px 15px;margin:0;font-size:15px}
+.search-row input:focus{box-shadow:inset 0 0 0 1px #0A9BA5}
+.camera-button{width:55px;height:53px;border-radius:17px;background:linear-gradient(145deg,#FF963B,#F2690C)!important;color:#fff!important;font-size:26px;box-shadow:0 5px 12px #ff7a1a38}
+.location-pill{width:100%;margin-top:8px!important;border-radius:14px!important;padding:10px!important;background:#EAF7F8!important;color:#087E8B!important;text-align:right;font-size:13px!important}
+.location-status{font-size:11px;color:#78909A;margin:4px 4px 0}
+.home-action-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 2px}
+.home-action-grid button{margin:0!important;min-height:75px;border-radius:18px!important;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px!important;text-align:right}
+.compare-home-button{background:linear-gradient(135deg,#079EAA,#075B68)!important;box-shadow:0 6px 14px #087e8b30}
+.push-home-button{background:linear-gradient(135deg,#FFF1E5,#FFE2CC)!important;color:#B94E08!important;border:1px solid #FFD1AD!important}
+.action-icon{font-size:29px;line-height:1}
+.home-action-grid button>span:last-child{font-size:14px;font-weight:800;line-height:1.35}
+.home-action-grid small{display:block;font-size:10px;font-weight:500;margin-top:3px;opacity:.9}
+.push-status-note{font-size:11px;margin:4px 5px 0;color:#81949D}
+.home-products-head{margin:21px 2px 12px;align-items:center}
+.home-products-head h3{font-size:18px;color:#143F4C}
+.home-products-refresh{border-radius:20px;padding:8px 13px;background:#FFE9D8!important;color:#C9570A!important;font-weight:700}
+.home-products-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.home-product-card{border:1px solid #E1EBEF;border-radius:18px;padding:8px 7px 10px;box-shadow:0 5px 14px #123c3010;overflow:hidden}
+.home-product-image,.home-product-placeholder{height:104px;border-radius:13px;background:#F7FAFB;margin-bottom:7px}
+.home-product-placeholder{font-size:34px}
+.home-product-name{font-size:12px;line-height:1.45;min-height:35px;color:#1A3038}
+.home-product-meta{font-size:10px;line-height:1.5;color:#71828A}
+.home-product-price{font-size:16px;margin-top:5px;color:#F06B12!important;white-space:nowrap}
+.cart-add-button{font-size:11px;padding:8px 4px;border-radius:11px;background:#FFF0E5!important;color:#D95F0A!important}
+.customer-bottom-nav{max-width:600px;bottom:7px;left:9px;right:9px;width:auto;border:1px solid #E2EDF0;border-radius:24px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));box-shadow:0 5px 25px #153e4c22;background:#ffffffed;backdrop-filter:blur(14px)}
+.customer-bottom-nav button{font-size:11px;padding:7px 2px;border-radius:16px;color:#536B75}
+.customer-bottom-nav button .nav-icon{font-size:23px}
+.customer-bottom-nav button.active{background:#FFF0E5;color:#E96810!important;font-weight:800}
+.offer,.store-product,.cart-result,.item-card{border-color:#E0EBEF;border-radius:17px;box-shadow:0 3px 12px #123c3008}
+.offer-price,.store-product-price,.home-product-price{color:#F06B12!important}
+.main-button{background:linear-gradient(135deg,#079EAA,#075B68)!important;border-radius:15px;box-shadow:0 5px 13px #087e8b24}
+.secondary-button,.back-button,.customer-account-actions button,.owner-tabs button,.product-image-actions button{border-radius:13px;background:#FFF0E5!important;color:#D95F0A!important}
+.owner-tabs button.active,.category-chip.active{background:#087E8B!important;color:white!important}
+input,select{border-color:#DDE9ED;background:#F8FBFC;border-radius:13px}
+@media(max-width:380px){.home-products-grid{gap:6px}.home-product-card{padding:6px}.home-product-image,.home-product-placeholder{height:88px}.home-product-price{font-size:14px}.home-action-grid{gap:7px}.home-action-grid button>span:last-child{font-size:12px}}
+@media(min-width:601px){header{border-radius:0 0 38px 38px}main{margin-top:-22px}.customer-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(580px,calc(100% - 24px))}}
+
 </style>
 </head>
 
@@ -148,20 +209,30 @@ footer{text-align:center;color:#8A9BA3;font-size:13px;padding:25px 10px 95px}
 </header>
 
 <main>
-  <section class="card" id="homeSection">
-    <h2>ابحث عن سعر منتجك</h2>
-    <div class="description">امسح الباركود بالكاميرا أو أدخل رقم الباركود يدوياً.</div>
-    <div class="search-row">
-      <input id="barcodeInput" inputmode="numeric" placeholder="أدخل رقم الباركود">
-      <button class="camera-button" id="cameraButton">▦</button>
+  <section class="card home-main-card" id="homeSection">
+    <div class="home-welcome">
+      <div class="home-welcome-copy">
+        <span class="welcome-eyebrow">تسوّق أذكى، ووفّر أكثر</span>
+        <h2>ابحث عن سعر منتجك</h2>
+        <div class="description">امسح الباركود أو أدخل رقمه، وقارن الأسعار حولك.</div>
+      </div>
+      <div class="welcome-basket" aria-hidden="true">🛒<span>🥬 🥖</span></div>
     </div>
-    <button class="secondary-button" id="customerLocationButton">📍 استخدم موقعي لترتيب المتاجر حسب القرب</button>
-    <div class="location-status" id="customerLocationStatus">مشاركة الموقع اختيارية، ولا يتم حفظ موقعك في قاعدة البيانات.</div>
-    <button class="main-button" id="compareButton">قارن الأسعار</button>
-    <button class="secondary-button" id="enablePushButton">🔔 تفعيل الإشعارات</button>
-    <div class="small-note" id="pushStatus">فعّل الإشعارات لتصلك تنبيهات الأسعار الجديدة.</div>
+    <div class="search-panel">
+      <div class="search-row">
+        <input id="barcodeInput" inputmode="numeric" placeholder="امسح أو أدخل الباركود">
+        <button class="camera-button" id="cameraButton" aria-label="فتح الكاميرا">▦</button>
+      </div>
+      <button class="secondary-button location-pill" id="customerLocationButton">📍 استخدم موقعي لترتيب المتاجر حسب القرب</button>
+      <div class="location-status" id="customerLocationStatus">مشاركة الموقع اختيارية، ولا يتم حفظ موقعك في قاعدة البيانات.</div>
+    </div>
+    <div class="home-action-grid">
+      <button class="main-button compare-home-button" id="compareButton"><span class="action-icon">⚖</span><span>قارن الأسعار<small>اعرف وين التوفير</small></span></button>
+      <button class="secondary-button push-home-button" id="enablePushButton"><span class="action-icon">♧</span><span>تفعيل الإشعارات<small>لتصلك أفضل العروض</small></span></button>
+    </div>
+    <div class="small-note push-status-note" id="pushStatus">فعّل الإشعارات لتصلك تنبيهات الأسعار الجديدة.</div>
     <div class="home-products-head">
-      <h3>منتجات من المتاجر القريبة</h3>
+      <h3>⭐ منتجات مميزة لك</h3>
       <button type="button" class="home-products-refresh" id="refreshHomeProducts">تحديث</button>
     </div>
     <div class="small-note" id="homeProductsStatus">نحمّل المنتجات المتوفرة من المتاجر...</div>
