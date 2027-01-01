@@ -254,6 +254,101 @@ footer{color:#9aa49c;font-size:11px;padding-bottom:110px}
 @media(min-width:601px){header{border-radius:0 0 42px 42px}main{margin-top:18px}.customer-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(580px,calc(100% - 24px))}}
 @media(max-width:380px){.home-welcome{padding:19px 14px}.home-welcome h2{font-size:20px}.welcome-basket{width:70px;height:70px}.home-product-image,.home-product-placeholder{height:118px}}
 
+
+/* SARAK 2027 — redesigned customer storefront */
+:root{--sarak-forest:#103d30;--sarak-deep:#092d24;--sarak-leaf:#eaf2e8;--sarak-cream:#f7f8f3;--sarak-orange:#ef813d;--sarak-ink:#18372c;--sarak-muted:#78877d;--sarak-line:#e5ebe2}
+html,body{background:var(--sarak-cream);color:var(--sarak-ink)}
+body{font-family:Tahoma,Arial,sans-serif;padding-bottom:105px}
+header{padding:20px 19px 30px;background:linear-gradient(120deg,#0b3026 0%,#14513b 58%,#1d6548 100%);border-radius:0 0 30px 30px;box-shadow:0 12px 28px #0b302620}
+header:after{content:"";display:block;position:absolute;left:-52px;top:30px;width:190px;height:190px;border:1px solid #ffffff12;border-radius:50%;box-shadow:0 0 0 24px #ffffff08,0 0 0 49px #ffffff05;pointer-events:none}
+.top,.subtitle,#menu,#notificationPanel{position:relative;z-index:2}
+.logo{font-size:30px;font-weight:900;letter-spacing:-.8px}
+.subtitle{font-size:12px;color:#d4e7d8;margin-top:6px}
+.menu-button{width:45px;height:45px;border:1px solid #ffffff24;background:#ffffff16;border-radius:15px;color:#fff;backdrop-filter:blur(10px)}
+main{max-width:650px;margin:18px auto 0;padding:0 14px}
+#homeSection{padding:0;background:transparent;border:0;box-shadow:none;overflow:visible}
+.home-welcome{min-height:176px;margin:0 0 14px;padding:24px 19px;border-radius:27px;background:linear-gradient(130deg,#164f3a,#0b3328);box-shadow:0 13px 28px #0c382822;position:relative;isolation:isolate}
+.home-welcome:before{content:"";position:absolute;z-index:-1;left:-24px;top:-55px;width:180px;height:180px;border-radius:50%;background:linear-gradient(145deg,#4e8960,#1c6347);opacity:.32}
+.home-welcome:after{content:"";position:absolute;z-index:-1;right:42%;bottom:-75px;width:155px;height:155px;border:1px solid #ffffff13;border-radius:50%;box-shadow:0 0 0 18px #ffffff07}
+.home-welcome-copy{max-width:75%}
+.welcome-eyebrow{display:inline-flex;background:#ffffff18;border:1px solid #ffffff25;border-radius:30px;padding:7px 12px;font-size:10px;color:#e2f1e4}
+.home-welcome h2{font-size:24px;line-height:1.45;margin:12px 0 5px;color:#fff;font-weight:900}
+.home-welcome .description{font-size:12px;line-height:1.8;color:#d5e6d9;margin:0}
+.welcome-basket{width:88px;height:88px;flex-shrink:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;border-radius:27px;background:linear-gradient(145deg,#f4f6e9,#cbdcc4);font-size:37px;box-shadow:0 12px 24px #061e1638;transform:rotate(-5deg)}
+.welcome-basket span{font-size:19px;margin-top:-8px}
+.search-panel{padding:12px;border:1px solid #e7ece4;border-radius:23px;background:#fff;box-shadow:0 8px 24px #193b2b0b}
+.search-row{gap:8px;align-items:center}
+.search-row input{height:57px;margin:0;background:#f5f7f2;border:1px solid #edf0e9;border-radius:16px;font-size:14px}
+.camera-button{width:57px;height:57px;background:var(--sarak-orange)!important;color:#fff!important;border-radius:16px;font-size:23px;box-shadow:0 7px 15px #ef813d35}
+.location-pill{margin-top:10px!important;min-height:43px;background:#edf4eb!important;color:#315d43!important;border:1px solid #e3ecdf!important;border-radius:14px!important;font-size:12px!important}
+.location-status{padding:0 4px;font-size:11px;color:#89948a}
+.home-action-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0}
+.home-action-grid button{min-height:72px;margin:0!important;border-radius:18px!important;display:flex;align-items:center;justify-content:center;gap:10px;padding:11px!important}
+.compare-home-button{background:linear-gradient(135deg,#1b6045,#10412f)!important;box-shadow:0 7px 17px #154d3528}
+.push-home-button{background:#edf3e9!important;color:#315c42!important;border:1px solid #e3ebdf!important}
+.action-icon{font-size:25px}
+.home-action-grid button>span:last-child{font-size:13px;font-weight:800;line-height:1.5}
+.home-action-grid small{display:block;font-size:10px;font-weight:400;margin-top:2px}
+.push-status-note{font-size:11px;margin:6px 4px 0;color:#8a958b}
+.home-discovery{margin:25px 1px 22px}
+.discovery-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:12px}
+.discovery-kicker{display:block;color:#879487;font-size:10px;font-weight:700;margin-bottom:3px}
+.discovery-heading h3{font-size:19px;margin:0;color:#183b2d;font-weight:900}
+.discovery-all{border:0;background:#eaf1e7;color:#315d43;border-radius:20px;padding:9px 12px;font:700 11px Tahoma,Arial,sans-serif}
+.discovery-all span{font-size:14px;margin-right:3px}
+.discovery-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.discovery-tile{min-width:0;min-height:112px;border:1px solid #e5ebe1;border-radius:18px;padding:11px 4px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#294b37;font:800 11px Tahoma,Arial,sans-serif;box-shadow:0 5px 15px #183b2908}
+.tile-produce{background:linear-gradient(160deg,#f1f6e9,#e1eddc)}.tile-dairy{background:linear-gradient(160deg,#f2f7f7,#e2eeee)}.tile-bakery{background:linear-gradient(160deg,#fbf3e9,#f5e6d4)}.tile-meat{background:linear-gradient(160deg,#f8eeee,#f2dfdc)}
+.discovery-art{width:53px;height:53px;display:flex;align-items:center;justify-content:center;border-radius:17px;background:#ffffffbd;font-size:30px;box-shadow:0 3px 9px #173b2a0a}
+.home-products-head{margin:26px 2px 13px}
+.home-products-head h3{font-size:19px;color:#183b2d;font-weight:900}
+.home-products-refresh{border:0;background:#eaf1e7!important;color:#315d43!important;border-radius:20px;padding:9px 13px;font-weight:700}
+.home-products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.home-product-card{border:1px solid #e6ebe3;border-radius:20px;padding:9px;background:#fff;box-shadow:0 5px 18px #193b2b0b}
+.home-product-image,.home-product-placeholder{height:145px;border-radius:15px;background:#f4f6f0;margin-bottom:9px}
+.home-product-name{font-size:13px;line-height:1.55;color:#203b2d;font-weight:850;min-height:40px}
+.home-product-meta{font-size:10px;color:#849087}
+.home-product-price{font-size:19px;color:#dc7131!important;font-weight:900}
+.cart-add-button{background:#edf4eb!important;color:#315d43!important;border:1px solid #e1ebdd!important;border-radius:12px;font-size:12px;font-weight:800;padding:10px}
+.card:not(#homeSection){border:1px solid #e6ebe3;border-radius:24px;background:#fff;box-shadow:0 8px 25px #193b2b0c;padding:19px 15px}
+.offer,.store-product,.cart-result,.item-card{border:1px solid #e6ebe3;border-radius:18px;background:#fff;box-shadow:0 4px 14px #193b2b08;padding:14px}
+.offer.cheapest,.cart-result.best{border:1.5px solid #eda16f;background:#fff8f1}
+.offer-price,.store-product-price{color:#d96d31!important;font-weight:900}
+.main-button{background:linear-gradient(135deg,#1b6046,#10402f)!important;border:0;border-radius:15px;box-shadow:0 6px 15px #164a3525;font-weight:850}
+.secondary-button,.back-button,.customer-account-actions button,.owner-tabs button,.product-image-actions button{border-radius:14px;background:#edf3e9!important;color:#315c42!important}
+input,select,#checkoutPanel textarea{border:1px solid #e1e8dd;background:#f8faf6;border-radius:14px;color:#20382e}
+input:focus,select:focus{border-color:#729b78;box-shadow:0 0 0 3px #729b781a}
+.customer-bottom-nav{max-width:620px;left:10px;right:10px;bottom:9px;width:auto;border:1px solid #e5e9df;border-radius:23px;padding:7px 6px calc(7px + env(safe-area-inset-bottom));background:#fffffff2;box-shadow:0 8px 30px #183a2920;backdrop-filter:blur(18px)}
+.customer-bottom-nav button{color:#7d8981;border-radius:16px;font-size:10px;font-weight:750;padding:7px 2px}
+.customer-bottom-nav button .nav-icon{font-size:22px}
+.customer-bottom-nav button.active{background:#eaf2e7;color:#24543a!important;font-weight:900}
+.category-directory button,.fixed-category-item{background:#f7f9f4;border:1px solid #e4eadf;border-radius:16px;color:#315c42}
+.category-highlight{outline:2px solid #ef813d;outline-offset:2px}
+.store-hero{background:#f3f7f0;border-radius:21px;padding:18px 12px;margin-bottom:15px}
+#checkoutPanel{background:#f9fbf7;border:1px solid #e2eade;border-radius:20px;padding:15px}
+.order-status{background:#eaf2e7;color:#315c42}
+footer{color:#9aa49c;font-size:11px;padding-bottom:110px}
+@media(max-width:430px){.discovery-grid{gap:6px}.discovery-tile{min-height:103px;font-size:10px}.discovery-art{width:47px;height:47px;font-size:27px}.home-welcome{min-height:165px;padding:21px 15px}.home-welcome-copy{max-width:73%}.home-welcome h2{font-size:21px}.welcome-basket{width:72px;height:72px;font-size:31px}.home-product-image,.home-product-placeholder{height:125px}}
+@media(min-width:601px){header{border-radius:0 0 38px 38px}main{margin-top:18px}.customer-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(580px,calc(100% - 24px))}}
+
+
+/* SARAK MARKET EXPERIENCE 2027 */
+:root{--market-forest:#075642;--market-deep:#063d32;--market-mint:#eaf4ed;--market-cream:#f7f8f2;--market-orange:#f28a32;--market-ink:#18392f}
+body{background:var(--market-cream)!important;color:var(--market-ink)}
+header{background:linear-gradient(125deg,#063d32 0%,#08745a 100%)!important;border-radius:0 0 30px 30px!important;box-shadow:0 12px 30px #063d3226!important;padding:18px 18px 24px!important}
+header .logo{font-size:30px!important;font-weight:950;letter-spacing:-1px}header .subtitle{color:#d7eee3!important;font-size:13px;margin-top:5px}
+main{max-width:760px!important;padding:14px 13px 112px!important;margin:0 auto!important}
+.home-market{display:flex;flex-direction:column;gap:19px}
+.market-hero{position:relative;overflow:hidden;border-radius:27px;padding:22px 20px 15px;background:linear-gradient(130deg,#064333 0%,#08745a 68%,#13906e 100%);color:#fff;box-shadow:0 12px 28px #06433325}
+.market-hero:before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:#ffffff0d;left:-70px;top:-85px}.market-hero-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px}.market-greeting{max-width:78%}.market-kicker{display:block;color:#7eaa91;font-size:11px;font-weight:800;letter-spacing:.2px;margin-bottom:5px}.market-hero .market-kicker{color:#b7dfc8}.market-greeting h1{font-size:27px;line-height:1.35;margin:0 0 5px;font-weight:950}.market-greeting p{font-size:13px;color:#d9eee4;line-height:1.7;margin:0}.market-hero-mark{width:76px;height:76px;display:grid;place-items:center;border-radius:24px;background:#ffffff1a;border:1px solid #ffffff22;font-size:39px;transform:rotate(-7deg)}.market-hero-bottom{position:relative;border-top:1px solid #ffffff25;margin-top:17px;padding-top:12px;display:flex;justify-content:space-between;gap:8px;color:#d9eee4;font-size:11px;font-weight:700}
+.market-search-card{background:#fff;border:1px solid #e8eee8;border-radius:24px;padding:17px;box-shadow:0 7px 22px #173f2b0b}.market-section{min-width:0}.market-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px}.market-section-heading h2{font-size:19px;margin:0;color:#18392f;font-weight:900}.market-heading-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#edf5ee;color:#08745a;font-size:28px}.market-search-row{margin-top:12px;display:flex;gap:8px}.market-search-row input{height:52px!important;border-radius:15px!important;background:#f7f9f5!important;border:1px solid #e4ebe4!important;font-size:14px!important}.market-search-row .camera-button{width:54px;min-width:54px;height:52px;border-radius:15px!important;background:var(--market-orange)!important;color:white!important;font-size:22px}.market-search-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.market-search-actions button{min-height:46px;border-radius:14px!important;margin:0!important;font-size:13px!important}.market-search-actions .main-button{background:var(--market-forest)!important;color:white!important}.market-search-actions .secondary-button{background:#edf4ed!important;color:#285b46!important}.market-search-card .location-status{font-size:11px;margin-top:8px;color:#829187}
+.market-text-button{border:0;background:#edf5ee;color:#176548;border-radius:20px;padding:8px 12px;font:inherit;font-size:11px;font-weight:800}.market-category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.market-category-tile{border:1px solid #e8eee8;background:#fff;border-radius:17px;padding:10px 4px 9px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 4px 13px #18392f08;cursor:pointer;color:#234536}.market-category-tile:active{transform:scale(.97)}.market-category-art{width:100%;height:58px;border-radius:12px;display:grid;place-items:center;font-size:30px;background:linear-gradient(145deg,#f0f6ec,#e5f0e7)}.market-category-tile:nth-child(3n+2) .market-category-art{background:linear-gradient(145deg,#fff4e8,#f9e8d5)}.market-category-tile:nth-child(3n) .market-category-art{background:linear-gradient(145deg,#eaf5f4,#dcefeb)}.market-category-tile span:last-child{font-size:10px;font-weight:850;text-align:center;line-height:1.4;min-height:27px}.market-category-tile.active{border:2px solid #0b7659;background:#f1f8f1}
+.market-promo-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;border-radius:20px;background:linear-gradient(110deg,#f8e7d5,#f5f1df);border:1px solid #f1e4d1}.market-promo-strip div,.market-notify-strip div{display:flex;flex-direction:column;gap:4px}.market-promo-strip strong,.market-notify-strip strong{font-size:13px;color:#234536}.market-promo-strip span,.market-notify-strip span{font-size:10px;color:#718276}.market-promo-strip button{border:0;border-radius:12px;background:#0b624a;color:white;padding:10px 12px;font:inherit;font-size:11px;font-weight:800;white-space:nowrap}
+.market-store-rail{display:flex;gap:10px;overflow-x:auto;padding:2px 1px 8px;scroll-snap-type:x mandatory}.market-store-card{flex:0 0 170px;scroll-snap-align:start;border:1px solid #e7eee7;background:#fff;border-radius:17px;padding:12px;display:flex;align-items:center;gap:10px;text-align:right;cursor:pointer;box-shadow:0 4px 13px #18392f08}.market-store-avatar{width:45px;height:45px;flex:0 0 45px;border-radius:14px;background:#eaf4ed;display:grid;place-items:center;font-size:23px;overflow:hidden}.market-store-avatar img{width:100%;height:100%;object-fit:cover}.market-store-info{min-width:0}.market-store-info strong{display:block;font-size:12px;color:#1d4032;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.market-store-info span{display:block;font-size:10px;color:#829087;margin-top:4px}.market-empty-inline{font-size:12px;color:#829087;padding:12px}
+.market-products-section{background:#fff;border:1px solid #e8eee8;border-radius:23px;padding:15px 12px}.market-filter-caption{font-size:11px;color:#849187;margin:-5px 3px 11px}.home-products-grid{gap:10px!important}.home-product-card{border:1px solid #e9eee8!important;border-radius:17px!important;background:#fff!important;padding:9px!important;box-shadow:0 5px 15px #18392f0a!important}.home-product-image,.home-product-placeholder{height:118px!important;border-radius:12px!important;background:#f1f5ef!important}.home-product-name{font-size:12px!important;font-weight:900!important;color:#234536!important}.home-product-meta{font-size:10px!important;color:#849187!important}.home-product-price{font-size:16px!important;color:#08745a!important;font-weight:950!important}.cart-add-button{border-radius:11px!important;background:#0b624a!important;color:#fff!important;font-size:11px!important;padding:9px!important}.market-notify-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;border-radius:18px;background:#eaf3e9}.market-notify-strip button{border:0!important;border-radius:12px!important;background:#fff!important;color:#176548!important;font-size:11px!important;white-space:nowrap}
+.customer-bottom-nav{border:1px solid #e5ece5!important;border-radius:22px!important;box-shadow:0 8px 28px #153e4c20!important;background:#fffffff2!important}.customer-bottom-nav button.active{background:#eaf4ed!important;color:#075642!important}
+@media(max-width:390px){.market-greeting h1{font-size:23px}.market-category-grid{gap:7px}.market-category-art{height:51px}.market-category-tile span:last-child{font-size:9px}.market-search-actions{grid-template-columns:1fr 1fr}.market-store-card{flex-basis:155px}}
+
 </style>
 </head>
 
@@ -281,35 +376,44 @@ footer{color:#9aa49c;font-size:11px;padding-bottom:110px}
 </header>
 
 <main>
-  <section class="card home-main-card" id="homeSection">
-    <div class="home-welcome">
-      <div class="home-welcome-copy">
-        <span class="welcome-eyebrow">تسوّق أذكى، ووفّر أكثر</span>
-        <h2>ابحث عن سعر منتجك</h2>
-        <div class="description">امسح الباركود أو أدخل رقمه، وقارن الأسعار حولك.</div>
+  <section class="home-market" id="homeSection">
+    <section class="market-hero">
+      <div class="market-hero-top">
+        <div class="market-greeting"><span class="market-kicker">أهلاً وسهلاً في سعرك</span><h1>شو ناقصك اليوم؟</h1><p>تسوّق من متاجر فلسطين، وقارن الأسعار قبل ما تطلب.</p></div>
+        <div class="market-hero-mark" aria-hidden="true">🛒</div>
       </div>
-      <div class="welcome-basket" aria-hidden="true">🛒<span>🥬 🥖</span></div>
-    </div>
-    <div class="search-panel">
-      <div class="search-row">
-        <input id="barcodeInput" inputmode="numeric" placeholder="امسح أو أدخل الباركود">
+      <div class="market-hero-bottom"><span>🟢 تسوّق محلي من متاجر قريبة</span><span>وفّر بذكاء</span></div>
+    </section>
+
+    <section class="market-search-card" aria-label="البحث عن المنتجات">
+      <div class="market-section-heading"><div><span class="market-kicker">دور على اللي بدك إياه</span><h2>ابحث عن منتج</h2></div><span class="market-heading-icon">⌕</span></div>
+      <div class="search-row market-search-row">
+        <input id="barcodeInput" inputmode="numeric" placeholder="امسح أو أدخل رقم الباركود">
         <button class="camera-button" id="cameraButton" aria-label="فتح الكاميرا">▦</button>
       </div>
-      <button class="secondary-button location-pill" id="customerLocationButton">📍 استخدم موقعي لترتيب المتاجر حسب القرب</button>
-      <div class="location-status" id="customerLocationStatus">مشاركة الموقع اختيارية، ولا يتم حفظ موقعك في قاعدة البيانات.</div>
-    </div>
-    <div class="home-action-grid">
-      <button class="main-button compare-home-button" id="compareButton"><span class="action-icon">⚖</span><span>قارن الأسعار<small>اعرف وين التوفير</small></span></button>
-      <button class="secondary-button push-home-button" id="enablePushButton"><span class="action-icon">♧</span><span>تفعيل الإشعارات<small>لتصلك أفضل العروض</small></span></button>
-    </div>
-    <div class="small-note push-status-note" id="pushStatus">فعّل الإشعارات لتصلك تنبيهات الأسعار الجديدة.</div>
-    <div class="home-products-head">
-      <h3>⭐ منتجات مميزة لك</h3>
-      <button type="button" class="home-products-refresh" id="refreshHomeProducts">تحديث</button>
-    </div>
-    <div class="small-note" id="homeProductsStatus">نحمّل المنتجات المتوفرة من المتاجر...</div>
-    <div id="homeProductsGrid" class="home-products-grid"></div>
-    <div id="homeProductsMessage" class="home-products-message hidden"></div>
+      <div class="market-search-actions"><button class="main-button" id="compareButton"><span>⚖</span> قارن الأسعار</button><button class="secondary-button" id="customerLocationButton">📍 استخدم موقعي</button></div>
+      <div class="location-status" id="customerLocationStatus">مشاركة الموقع اختيارية لترتيب المتاجر حسب القرب.</div>
+    </section>
+
+    <section class="market-section">
+      <div class="market-section-heading"><div><span class="market-kicker">اختار اللي بدك تتسوّق منه</span><h2>تسوّق حسب القسم</h2></div><button type="button" class="market-text-button" id="allCategoriesButton">كل الأقسام ←</button></div>
+      <div class="market-category-grid" id="homeCategoryGrid"></div>
+    </section>
+
+    <section class="market-promo-strip"><div><strong>كل مشترياتك من متجر واحد</strong><span>قارن مجموع السلة واختار الأنسب إلك.</span></div><button type="button" id="goToCartFromPromo">افتح السلة <span>←</span></button></section>
+
+    <section class="market-section">
+      <div class="market-section-heading"><div><span class="market-kicker">تسوّق من حولك</span><h2>متاجر مشاركة في سعرك</h2></div></div>
+      <div class="market-store-rail" id="homeStoresRail"><div class="market-empty-inline">نحمّل المتاجر المتاحة...</div></div>
+    </section>
+
+    <section class="market-section market-products-section">
+      <div class="market-section-heading"><div><span class="market-kicker">اختيارات من المتاجر</span><h2>منتجات مميزة لك</h2></div><button type="button" class="market-text-button" id="refreshHomeProducts">تحديث ↻</button></div>
+      <div class="market-filter-caption" id="homeProductsStatus">نحمّل المنتجات المتوفرة من المتاجر...</div>
+      <div id="homeProductsGrid" class="home-products-grid"></div>
+      <div id="homeProductsMessage" class="home-products-message hidden"></div>
+    </section>
+    <section class="market-notify-strip"><div><strong>خليك أول من يعرف بالعروض</strong><span id="pushStatus">فعّل الإشعارات لتصلك تنبيهات الأسعار الجديدة.</span></div><button class="secondary-button" id="enablePushButton">فعّل الإشعارات 🔔</button></section>
   </section>
 
   <section class="card hidden" id="resultsSection">
@@ -530,6 +634,8 @@ let publicStoreProducts = [];
 let publicStoreCategories = [];
 let selectedPublicCategory = "all";
 let pendingCheckoutStore = null;
+let homeProductOffers = [];
+let selectedHomeCategory = "الكل";
 let customerCart = [];
 try { customerCart = JSON.parse(localStorage.getItem("sarak_customer_cart") || "[]"); if (!Array.isArray(customerCart)) customerCart = []; } catch(e) { customerCart = []; }
 
@@ -687,14 +793,75 @@ function renderCustomerCategories() {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = name;
-    button.onclick = () => {
-      showSection("homeSection");
-      $("barcodeInput").focus();
-      $("customerLocationStatus").textContent = "القسم المختار: "+name+". ابحث بالباركود لمقارنة الأسعار.";
-    };
+    button.onclick = () => selectHomeCategory(name);
     container.appendChild(button);
   });
 }
+
+const HOME_CATEGORY_EMOJI = {"لحوم ودواجن":"🥩","خضار وفواكه":"🥬","ألبان وأجبان":"🥛","خبز ومخبوزات":"🥖","مشروبات وعصائر":"🧃","مواد غذائية":"🛒","منظفات":"🧼","مواد مجمدة":"🧊","معلبات ومخللات":"🥫","حلويات وتسالي":"🍫","عناية شخصية":"🧴","ورقيات ومستلزمات منزلية":"🧻","مستلزمات أطفال":"🍼","أسماك ومأكولات بحرية":"🐟"};
+function renderHomeCategoryTiles() {
+  const grid = $("homeCategoryGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  FIXED_STORE_CATEGORIES.forEach(name => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "market-category-tile" + (selectedHomeCategory===name ? " active" : "");
+    button.innerHTML = `<span class="market-category-art" aria-hidden="true">${HOME_CATEGORY_EMOJI[name] || "🛍️"}</span><span>${name}</span>`;
+    button.onclick = () => selectHomeCategory(name);
+    grid.appendChild(button);
+  });
+}
+function selectHomeCategory(name) {
+  selectedHomeCategory = name;
+  showSection("homeSection");
+  renderHomeCategoryTiles();
+  renderHomeProducts(homeProductOffers);
+  const section = $("homeProductsGrid");
+  if (section) section.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderHomeStores(offers) {
+  const rail = $("homeStoresRail");
+  if (!rail) return;
+  const stores = new Map();
+  (offers || []).forEach(offer => {
+    const store = Array.isArray(offer.stores) ? offer.stores[0] : offer.stores;
+    if (store?.id && !stores.has(store.id)) stores.set(store.id,store);
+  });
+  rail.innerHTML = "";
+  if (!stores.size) { rail.innerHTML = '<div class="market-empty-inline">ستظهر المتاجر هنا عند توفر منتجات وأسعار مضافة.</div>'; return; }
+  [...stores.values()].sort((a,b) => {
+    const da=getHomeProductDistance(a), db=getHomeProductDistance(b);
+    if (da!==null && db===null) return -1;
+    if (da===null && db!==null) return 1;
+    if (da!==null && db!==null && da!==db) return da-db;
+    return String(a.name||"").localeCompare(String(b.name||""),"ar");
+  }).slice(0,12).forEach(store => {
+    const card = document.createElement("button");
+    card.type = "button"; card.className = "market-store-card";
+    const avatar = document.createElement("span"); avatar.className = "market-store-avatar";
+    if (store.image_url) { const image=document.createElement("img"); image.src=store.image_url; image.alt=store.name||"صورة المتجر"; image.loading="lazy"; avatar.appendChild(image); } else { avatar.textContent = "🏪"; }
+    const info = document.createElement("span"); info.className = "market-store-info";
+    const title = document.createElement("strong"); title.textContent = store.name || "متجر مشارك";
+    const meta = document.createElement("span"); meta.textContent = [store.neighborhood,store.city].filter(Boolean).join(" · ") || "متجر على سعرك";
+    info.append(title,meta); card.append(avatar,info); card.onclick = () => openPublicStore(store.id); rail.appendChild(card);
+  });
+}
+
+const openAllCategoriesButton = $("openAllCategories");
+if (openAllCategoriesButton) openAllCategoriesButton.onclick = () => {
+  renderCustomerCategories();
+  showSection("customerCategoriesSection");
+};
+document.querySelectorAll("[data-discovery-category]").forEach(button => {
+  button.addEventListener("click",() => {
+    const name = button.dataset.discoveryCategory;
+    renderCustomerCategories();
+    showSection("customerCategoriesSection");
+    const target = Array.from($("customerCategoryDirectory").children).find(item => item.textContent === name);
+    if (target) target.classList.add("category-highlight");
+  });
+});
 
 document.querySelectorAll("[data-customer-tab]").forEach(button => {
   button.addEventListener("click",() => {
@@ -1044,7 +1211,8 @@ function renderHomeProducts(offers) {
   grid.innerHTML = "";
   message.classList.add("hidden");
   const chosen = new Map();
-  (offers || []).forEach(offer => {
+  const filteredOffers = selectedHomeCategory === "الكل" ? (offers || []) : (offers || []).filter(offer => (offer.categoryName || "") === selectedHomeCategory);
+  filteredOffers.forEach(offer => {
     const product = Array.isArray(offer.products) ? offer.products[0] : offer.products;
     const store = Array.isArray(offer.stores) ? offer.stores[0] : offer.stores;
     if (!product || !store || !product.id) return;
@@ -1124,9 +1292,9 @@ function renderHomeProducts(offers) {
     card.addEventListener("keydown",event => { if (event.key==="Enter" || event.key===" ") { event.preventDefault(); openProduct(); } });
     grid.appendChild(card);
   });
-  $("homeProductsStatus").textContent = customerLocation
+  $("homeProductsStatus").textContent = (selectedHomeCategory !== "الكل" ? selectedHomeCategory + " · " : "") + (customerLocation
     ? "الأقرب لموقعك أولاً · اضغط على أي منتج لمقارنة أسعاره"
-    : "منتجات متوفرة من المتاجر · اضغط على أي منتج لمقارنة أسعاره";
+    : "منتجات متوفرة من المتاجر · اضغط على أي منتج لمقارنة أسعاره");
 }
 
 async function loadHomeProducts() {
@@ -1139,7 +1307,7 @@ async function loadHomeProducts() {
   try {
     const {data,error} = await supabaseClient
       .from("price_offers")
-      .select("price,updated_at,category_id,store_id,products(id,name,brand,size,barcode,image_url),stores(id,name,city,neighborhood,latitude,longitude)")
+      .select("price,updated_at,category_id,store_id,products(id,name,brand,size,barcode,image_url),stores(id,name,city,neighborhood,latitude,longitude,image_url)")
       .order("updated_at",{ascending:false})
       .limit(120);
     if (error) throw error;
@@ -1155,7 +1323,9 @@ async function loadHomeProducts() {
         categoryById = new Map((categoryRows || []).map(category => [category.id,canonicalCategoryName(category.name) || category.name]));
       }
     }
-    renderHomeProducts(offers.map(offer => ({...offer,categoryName:categoryById.get(offer.category_id) || null})));
+    homeProductOffers = offers.map(offer => ({...offer,categoryName:categoryById.get(offer.category_id) || null}));
+    renderHomeStores(homeProductOffers);
+    renderHomeProducts(homeProductOffers);
   } catch(error) {
     console.error("Home products loading error:",error);
     $("homeProductsStatus").textContent = "تعذر تحميل المنتجات حالياً.";
@@ -1165,6 +1335,9 @@ async function loadHomeProducts() {
 }
 
 $("refreshHomeProducts").onclick = loadHomeProducts;
+$("allCategoriesButton").onclick = () => { selectedHomeCategory = "الكل"; renderCustomerCategories(); showSection("customerCategoriesSection"); };
+$("goToCartFromPromo").onclick = () => showSection("cartSection");
+renderHomeCategoryTiles();
 
 // سلة الزبون ومقارنة مجموعها في متجر واحد
 function saveCustomerCart() {
